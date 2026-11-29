@@ -83,7 +83,13 @@ try {
     if (sm) { try { store = await r.json(); storeId = sm[1]; } catch {} }
   });
 
-  const target = STORE ? `https://www.cvs.com/weeklyad/?store=${STORE}` : URL;
+  if (STORE) {
+    // This address sets the store; CVS then redirects to its list view, which this script doesn't read.
+    log('Selecting store', STORE);
+    await page.goto(`https://www.cvs.com/weeklyad/?store=${STORE}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+    await page.waitForTimeout(5000);
+  }
+  const target = URL;
   log('Opening', target);
   await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 90000 });
   log('Waiting for the ad to load. If CVS shows a store picker or a check, handle it in the Chrome window.');
