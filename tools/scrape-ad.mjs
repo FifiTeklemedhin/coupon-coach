@@ -93,8 +93,20 @@ try {
   log('Opening', target);
   await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 90000 });
   log('Waiting for the ad to load. If CVS shows a store picker or a check, handle it in the Chrome window.');
+  if (STORE) {
+    await page.waitForTimeout(4000);
+    if (page.url().includes('/weeklyad/listview')) {
+      log('CVS opened the list view; switching to page view.');
+      await page.getByRole('tab', { name: 'Page View' }).click({ timeout: 15000 }).catch((e) => log('Could not click Page View:', e.message.split('\n')[0]));
+    }
+  }
   try { await page.waitForSelector('#publications', { timeout: STORE ? 90000 : 5 * 60000 }); }
-  catch (e) { log('The ad did not load. The page is:', page.url(), '|', await page.title().catch(() => '?')); throw e; }
+  catch (e) {
+    log('The ad did not load. The page is:', page.url(), '|', await page.title().catch(() => '?'));
+    const dom = await page.evaluate(() => ({ width: innerWidth, selects: [...document.querySelectorAll('select')].map((s) => s.id || s.name || '(no id)'), tabs: [...document.querySelectorAll('[role=tab]')].map((t) => t.textContent.trim()) })).catch(() => null);
+    log('Page details:', JSON.stringify(dom));
+    throw e;
+  }
   await page.waitForTimeout(3000);
 
   const options = await page.locator('#publications option').evaluateAll((os) => os.map((o) => ({ value: o.value, text: o.textContent.trim() })));
