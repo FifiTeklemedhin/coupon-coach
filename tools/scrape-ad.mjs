@@ -83,11 +83,12 @@ try {
     if (sm) { try { store = await r.json(); storeId = sm[1]; } catch {} }
   });
 
-  const target = STORE ? `${URL}?store=${STORE}` : URL;
+  const target = STORE ? `https://www.cvs.com/weeklyad/?store=${STORE}` : URL;
   log('Opening', target);
   await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 90000 });
   log('Waiting for the ad to load. If CVS shows a store picker or a check, handle it in the Chrome window.');
-  await page.waitForSelector('#publications', { timeout: 5 * 60000 });
+  try { await page.waitForSelector('#publications', { timeout: STORE ? 90000 : 5 * 60000 }); }
+  catch (e) { log('The ad did not load. The page is:', page.url(), '|', await page.title().catch(() => '?')); throw e; }
   await page.waitForTimeout(3000);
 
   const options = await page.locator('#publications option').evaluateAll((os) => os.map((o) => ({ value: o.value, text: o.textContent.trim() })));
