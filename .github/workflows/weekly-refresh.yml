@@ -10,6 +10,9 @@ on:
       week:
         description: 'Part of the week label in CVS''s dropdown, e.g. "Nov. 29" (blank = current week)'
         required: false
+      store:
+        description: 'CVS store number, e.g. 10423 (blank = whatever store CVS picks for the runner)'
+        required: false
 permissions:
   contents: write
   pull-requests: write
@@ -24,8 +27,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Read the weekly ad (real Chrome in a virtual display)
-        run: xvfb-run -a node tools/scrape-ad.mjs ${WEEK:+--week "$WEEK"}
-        env: { WEEK: '${{ inputs.week }}' }
+        run: xvfb-run -a node tools/scrape-ad.mjs ${WEEK:+--week "$WEEK"} ${STORE:+--store "$STORE"}
+        env: { WEEK: '${{ inputs.week }}', STORE: '${{ inputs.store }}' }
         timeout-minutes: 10
       - name: Rebuild deals
         run: node tools/convert.mjs

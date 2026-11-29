@@ -5,9 +5,12 @@
 // the same way you would, and saves what the page loads. It never signs in. If CVS asks you to
 // pick a store or prove you're human, do that yourself in the window and the script carries on.
 //
-// Usage:  node tools/scrape-ad.mjs [--week "Nov. 29"]
+// Usage:  node tools/scrape-ad.mjs [--week "Nov. 29"] [--store 10423]
 //   --week  part of the week label in CVS's "This week's ad" dropdown. Default: the week that
 //           contains today, otherwise the next one that starts.
+//   --store CVS store number (the number at the end of a store-locator URL, e.g. 10423). Loads the ad
+//           with ?store=<number>. If CVS then serves a different store (or none can be confirmed),
+//           the script stops with an error instead of saving the wrong store's ad.
 //
 // Sources saved:
 //   feed  - the ad's product feed (from Flipp, CVS's weekly-ad provider) that the page itself downloads.
@@ -23,6 +26,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const URL = 'https://www.cvs.com/weeklyad/pageview';
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const WEEK = arg('--week');
+const STORE = arg('--store');
+if (STORE && !/^\d+$/.test(STORE)) { console.error('--store must be a CVS store number, e.g. 10423'); process.exit(1); }
 const log = (...a) => console.log('[scrape]', ...a);
 
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -64,7 +69,7 @@ const ctx = await chromium.launchPersistentContext(path.join(ROOT, 'tools/.chrom
 try {
   const page = ctx.pages()[0] || await ctx.newPage();
   const feeds = {}; // publication id -> products[]
-  let store = null;
+  let store = null, storeId = null;
   page.on('response', async (r) => {
     const u = r.url();
     const m = u.match(/flipp[^/]*\/(?:[^?]*\/)?publication\/(\d+)\/products/);
@@ -74,11 +79,13 @@ try {
         (feeds[m[1]] ||= new Map()); arr.forEach((p) => feeds[m[1]].set(p.id, { ...(feeds[m[1]].get(p.id) || {}), ...p }));
       } catch {}
     }
-    if (/\/api\/locator\/v2\/stores\/\d+/.test(u)) { try { store = await r.json(); } catch {} }
+    const sm = u.match(/\/api\/locator\/v2\/stores\/(\d+)/);
+    if (sm) { try { store = await r.json(); storeId = sm[1]; } catch {} }
   });
 
-  log('Opening', URL);
-  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  const target = STORE ? `${URL}?store=${STORE}` : URL;
+  log('Opening', target);
+  await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 90000 });
   log('Waiting for the ad to load. If CVS shows a store picker or a check, handle it in the Chrome window.');
   await page.waitForSelector('#publications', { timeout: 5 * 60000 });
   await page.waitForTimeout(3000);
@@ -99,6 +106,12 @@ try {
   }
   if (!pubId) throw new Error('The ad feed for that week never loaded. Try again, or open the page by hand to see what CVS is showing.');
   await page.waitForTimeout(3000); // let the second feed request land too
+  if (STORE) {
+    for (let t = 0; t < 15 && !storeId; t++) await page.waitForTimeout(1000);
+    if (!storeId) throw new Error(`Asked for store ${STORE}, but CVS never said which store it used, so the ad can't be trusted to be for it.`);
+    if (storeId !== STORE) throw new Error(`Asked for store ${STORE}, but CVS served the ad for store ${storeId} (${store?.storeList?.address?.street || 'unknown address'}). Nothing was saved.`);
+    log('Store confirmed:', storeId);
+  }
   const products = [...feeds[pubId].values()];
   log(`Feed: ${products.length} items, ${products.filter((p) => p.custom_id_field_1 === 'Extrabucks').length} tagged Extrabucks.`);
 
@@ -127,6 +140,7 @@ try {
     scrapedAt: new Date().toISOString(), source: URL, publicationId: pubId,
     week: { start, end, label: wk.text },
     store: a ? [a.street, a.city, a.state].filter(Boolean).join(', ') : null,
+    storeId,
     feed: products.filter((p) => p.custom_id_field_1 === 'Extrabucks').map((p) => Object.fromEntries(KEEP.filter((k) => k in p).map((k) => [k, p[k]]))),
     cards,
   };
