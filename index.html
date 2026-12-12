@@ -510,6 +510,8 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--ba
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
+.pricebox summary { cursor: pointer; padding: 4px 0; }
+.pricebox[open] summary { margin-bottom: 8px; }
 details.elig { color: var(--ink-2); font-size: 14px; }
 details.elig summary {
   display: flex;
@@ -1068,22 +1070,37 @@ details.elig li .plink { display: flex; }
     var priced = DEALS.filter(function(d){ return S.cats.indexOf(d.cat)>=0 && d.ecb>0 && ((S.prices[d.id]>0)||d.price>0); }).length;
     var total = DEALS.filter(function(d){ return S.cats.indexOf(d.cat)>=0 && d.ecb>0; }).length;
     var groups = GROUPS.filter(function(g){ return S.cats.indexOf(g.cat)>=0; }).length;
+    var unpriced = DEALS.filter(function(d){ return S.cats.indexOf(d.cat)>=0 && d.ecb>0 && !(d.price>0) && !(S.prices[d.id]>0); });
     var nw = S.want.length;
     $('catlabel').textContent = nw ? 'Extras from these categories, only if they pay for themselves (optional)' : 'Categories (pick any)';
     if(nw) $('coverage').textContent = 'The roll is built around your '+(nw===1?'item':nw+' items')+' for the least cash. Deals from the categories you pick are added only when their ExtraBucks cover their cost (or help pay for your items).';
-    else $('coverage').textContent = S.cats.length ? ('In these categories the ad shows '+(total+groups)+' ExtraBucks deals; '+(priced+groups)+' have a shelf price and can go into the plan. Add shelf prices on the All deals tab to include the rest.') : 'Pick at least one category.';
+    else $('coverage').textContent = S.cats.length ? ('In these categories the ad shows '+(total+groups)+' ExtraBucks deals; '+(priced+groups)+' have a shelf price and can go into the plan.'+(unpriced.length ? ' Type prices for the rest below the plan.' : '')+'') : 'Pick at least one category.';
     var h = '';
     if(nw && p.missing.length){ h = '<div class="alert">Type the shelf price for '+p.missing.map(function(m){ return '“'+esc(m.name)+'”'; }).join(' and ')+' above so I can plan around it.</div>'; }
     else if(nw && p.infeasible){ h = '<div class="alert bad">Your '+(nw===1?'item doesn’t':'items don’t')+' fit in '+money(cfg.budget)+(p.need ? '. The cheapest way to get '+(nw===1?'it':'them')+' costs about '+money(r2(p.need))+' in cash (with tax). Raise your cash limit to see that plan.' : '. Try a higher cash limit or more transactions.')+'</div>'; }
     else if(!nw && !S.cats.length){ h = '<div class="alert">Pick a category above to build a roll, or search for something specific.</div>'; }
-    else if(!p.steps.length){ h = '<div class="alert bad">No roll fits '+money(cfg.budget)+' with these categories. Raise the cash limit, add categories, or add shelf prices in the All deals tab.</div>'; }
+    else if(!p.steps.length){ h = unpriced.length && priced+groups===0
+      ? '<div class="alert">The ad doesn’t print prices for '+(unpriced.length===1?'the deal':'these '+unpriced.length+' deals')+'. Open a deal on CVS.com, pick the cheapest eligible item, and type its shelf price below. The plan updates as you go.</div>'
+      : '<div class="alert bad">No roll fits '+money(cfg.budget)+' with these categories. Raise the cash limit, add categories, or add shelf prices below.</div>'; }
     else {
       h += summary(p, cfg);
       h += '<div class="col">'+p.steps.map(function(st,i){ return stepCard(st,i); }).join('')+'</div>';
       if(p.eLeft>0.005) h += '<div class="alert good">You finish with '+money(r2(p.eLeft))+' in ExtraBucks. Spend it on anything you need in a last trip, or keep it for next week. Check the expiry date.</div>';
       h += '<div><button class="btn primary" id="startrun" type="button">Start in store</button></div>';
     }
+    if(unpriced.length && (nw ? S.cats.length : true)) h += priceBox(unpriced, !p.steps.length || PB_OPEN, p.steps.length>0);
     $('planout').innerHTML = h;
+  }
+  // Deals in the chosen categories that the ad gives no price for: type one in to add the deal.
+  var PB_OPEN = false; // stays open while you type prices, even after a roll appears
+  document.addEventListener('toggle', function(e){ if(e.target.classList && e.target.classList.contains('pricebox')) PB_OPEN = e.target.open; }, true);
+  function priceBox(list, open, more){
+    return '<details class="card pricebox"'+(open?' open':'')+'><summary><b>'+list.length+(more?' more ':' ')+(list.length===1?'deal needs':'deals need')+' a shelf price</b></summary>'
+      + '<div class="small">The ad leaves these prices out. Tap a deal to see its items on CVS.com, pick the cheapest one, and type its price. Prices stay on this phone for this week.</div>'
+      + list.map(function(d){
+        return '<div class="dealrow"><div class="top"><span>'+esc(d.name)+'</span><span><label class="f" for="pp-'+d.id+'" style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;flex:none">$<input id="pp-'+d.id+'" data-price="'+d.id+'" inputmode="decimal" placeholder="price" value=""></label></span></div>'
+          + '<div class="muted">'+esc(dealText(d))+(d.hint?' · '+esc(d.hint):'')+'</div>'+itemLinks(d)+'</div>';
+      }).join('') + '</details>';
   }
 
   // ---------- things you want ----------
