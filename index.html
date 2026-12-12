@@ -151,6 +151,30 @@ header::after {
 .asof.stale { padding: 10px 12px; background: var(--bad-soft); color: var(--bad); border-left: 3px solid var(--bad); }
 .asof.stale::before { background: var(--bad); }
 
+/* Store picker and refresh. */
+.storebox { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.storebox > summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  min-height: 52px; padding: 10px 14px; list-style: none; cursor: pointer;
+}
+.storebox > summary::-webkit-details-marker { display: none; }
+.storebox > summary .lbl { color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.storebox > summary b { flex: 1 1 160px; min-width: 0; font-weight: 600; }
+.storebox > summary .act { color: var(--accent); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.storebox[open] > summary { border-bottom: 1px solid var(--line); }
+.storepanel { display: flex; flex-direction: column; gap: 16px; padding: 16px 14px; }
+.storepanel .btn { width: 100%; }
+.storepanel label.f { flex: none; justify-content: flex-start; }
+.nearby { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; }
+.nearby > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 15px; }
+.nearby > div + div { border-top: 1px solid var(--line); }
+.nearby .btn { width: auto; min-height: 44px; padding: 8px 12px; font-size: 14px; flex: none; }
+.refstatus:empty { display: none; }
+.keybox { font-size: 14px; color: var(--ink-2); }
+.keybox summary { min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.keybox ol { margin: 4px 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.keybox .row .btn { flex: 1 1 120px; width: auto; }
+
 /* Flat, sticky navigation. */
 .tabs {
   position: sticky;
@@ -550,6 +574,39 @@ details.elig li .plink { display: flex; }
     <h1>Coupon Coach</h1>
     <p class="sub">Pick your categories and your cash limit. The app builds a roll from this week's CVS ad: each transaction is paid for by the ExtraBucks from the one before. Then it coaches you through each one in the store.</p>
     <p class="asof" id="asof"></p>
+    <details class="storebox" id="storebox">
+      <summary><span class="lbl">Store</span><b id="storename">Loading…</b><span class="act">Change or refresh</span></summary>
+      <div class="storepanel">
+        <label class="f" for="storesel">Stores with deals
+          <select id="storesel"></select>
+        </label>
+        <div id="nearby"></div>
+        <label class="f" for="zip">Or find the CVS nearest a ZIP code
+          <input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="e.g. 02138">
+        </label>
+        <button class="btn primary" id="refreshbtn" type="button">Refresh deals</button>
+        <div class="alert refstatus" id="refstatus" role="status" aria-live="polite"></div>
+        <details class="keybox" id="keybox">
+          <summary id="keysum">GitHub key (needed to refresh)</summary>
+          <p>Refreshing runs a robot on GitHub that reads CVS's weekly ad, so this phone needs a key that can start it. Make one once:</p>
+          <ol>
+            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub's new fine-grained token page ↗</a> (sign in if asked).</li>
+            <li>Name it "Coupon Coach". Pick an expiration (up to a year).</li>
+            <li>Repository access: <b>Only select repositories</b>, then pick <b>coupon-coach</b>.</li>
+            <li>Permissions, Repository: set <b>Actions</b> to <b>Read and write</b>. Leave the rest.</li>
+            <li>Generate the token, copy it, and paste it below.</li>
+          </ol>
+          <p class="muted">The key is saved only in this browser on this phone. It can start and watch refreshes for this one repo, nothing else.</p>
+          <label class="f" for="ghkey">Key
+            <input id="ghkey" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+          </label>
+          <div class="row">
+            <button class="btn primary" id="keysave" type="button">Save key</button>
+            <button class="btn" id="keyforget" type="button">Forget key</button>
+          </div>
+        </details>
+      </div>
+    </details>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Sections">
@@ -1070,16 +1127,162 @@ details.elig li .plink { display: flex; }
   window.addEventListener('hashchange', function(){ show(location.hash.replace('#','')); });
 
   // as-of banner
-  (function(){
+  function renderAsof(){
     var now = new Date(), end = new Date(AD.end+'T23:59:59'), el = $('asof');
-    if(now > end){ el.className = 'asof stale'; el.textContent = 'These deals ended on '+AD.end+'. Ask Claude to refresh them for the new week before you shop.'; }
-    else el.textContent = 'Deals for CVS ad week '+AD.label+' · read from CVS’s weekly ad for '+AD.store+'. Check prices on your shelf.';
-  })();
+    if(now > end){ el.className = 'asof stale'; el.textContent = 'These deals ended on '+AD.end+'. Open Store below and press Refresh deals to get this week’s ad.'; }
+    else { el.className = 'asof'; el.textContent = 'Deals for CVS ad week '+AD.label+' · read from CVS’s weekly ad for '+AD.store+'. Check prices on your shelf.'; }
+  }
+
+  // ---------- stores: per-store deals in deals/, refreshed by the GitHub Action ----------
+  // deals/stores.json lists the stores that have deals; deals/store-<id>.json holds one store's deals.
+  // "Refresh deals" starts .github/workflows/weekly-refresh.yml through GitHub's API with the key saved
+  // on this device, follows the run, then loads the new file straight from GitHub (before Pages updates).
+  var GH = { owner:'FifiTeklemedhin', repo:'coupon-coach', wf:'weekly-refresh.yml', ref:'main' };
+  var ST = { index:null, id:null, poll:null };
+  function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function ghKey(){ return lsGet('cc2-key') || ''; }
+  function status(msg, kind){ var el = $('refstatus'); el.className = 'alert refstatus'+(kind?' '+kind:''); el.innerHTML = msg || ''; }
+  function newer(a, b){ return !b || (a && String(a.updatedAt||'') > String(b.updatedAt||'')) ? a : b; }
+
+  function ghApi(path, opts){
+    opts = opts || {};
+    var h = { 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28' };
+    if(ghKey()) h.Authorization = 'Bearer '+ghKey();
+    for(var k in (opts.headers||{})) h[k] = opts.headers[k];
+    opts.headers = h;
+    return fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+path, opts);
+  }
+  // A file from the repo: from GitHub directly when fresh=true (no Pages delay), else from this site.
+  function getJson(file, fresh){
+    if(fresh) return ghApi('/contents/'+file+'?ref='+GH.ref+'&t='+Date.now(), { headers:{ Accept:'application/vnd.github.raw+json' }, cache:'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+    return fetch(file+'?t='+Date.now(), { cache:'no-store' }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  function tcase(a){ return String(a).toLowerCase().replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); }).replace(/\b(Jfk|Us|Nw|Ne|Sw|Se)\b/g, function(w){ return w.toUpperCase(); }); }
+  function applyStore(j){
+    if(!j || !Array.isArray(j.deals)) return;
+    DEALS = j.deals; GROUPS = j.groups || []; AD = j.ad;
+    renderAsof(); renderPills(); renderPlan();
+    if(!$('v-deals').hidden) renderDeals();
+    $('storename').textContent = AD.store;
+  }
+  function loadStore(id, fresh){
+    var cache = lsGet('cc2-store-'+id);
+    return getJson('deals/store-'+id+'.json', fresh).then(function(j){
+      j = newer(j, cache); lsSet('cc2-store-'+id, j); return j;
+    }, function(){ return cache; }).then(function(j){
+      if(!j) throw new Error('no data');
+      ST.id = id; lsSet('cc2-sel', id); applyStore(j); renderStorePanel();
+    });
+  }
+  function renderStorePanel(){
+    var idx = ST.index, sel = $('storesel');
+    if(!idx || !Object.keys(idx.stores).length){
+      sel.innerHTML = '<option>Built-in deals ('+esc(AD.store)+')</option>'; sel.disabled = true; $('nearby').innerHTML = ''; return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = Object.keys(idx.stores).map(function(id){
+      var s = idx.stores[id];
+      return '<option value="'+esc(id)+'"'+(id===ST.id?' selected':'')+'>'+esc(s.label)+' · '+esc(s.week.label)+(id===idx.saved?' (Sunday auto-refresh)':'')+'</option>';
+    }).join('');
+    var cur = idx.stores[ST.id], near = (cur && cur.nearby) || [];
+    $('nearby').innerHTML = near.length ? '<p class="muted" style="margin:0 0 6px">Other CVS stores near '+esc(cur.searchedZip||cur.zip||'')+'</p><div class="nearby">'+near.map(function(n){
+      var have = idx.stores[n.id];
+      return '<div><span>'+esc(tcase(n.address.replace(/, [A-Z]{2}$/, '')))+(n.miles?' <span class="muted">· '+esc(n.miles)+' mi</span>':'')+'</span>'+
+        (String(n.id)===String(ST.id) ? '<span class="chip ok">current</span>'
+          : '<button class="btn" type="button" data-near="'+esc(n.id)+'" data-zip="'+esc(n.zip||cur.searchedZip||cur.zip)+'">'+(have?'Use':'Get deals')+'</button>')+'</div>';
+    }).join('')+'</div>' : '';
+    $('refreshbtn').textContent = 'Refresh deals for '+(cur ? cur.label.split(',')[0] : 'this store');
+  }
+  function loadIndex(fresh){
+    var cache = lsGet('cc2-index');
+    return getJson('deals/stores.json', fresh).then(function(j){
+      if(cache) for(var id in cache.stores) j.stores[id] = newer(j.stores[id], cache.stores[id]); // keep anything newer we fetched from GitHub
+      return j;
+    }, function(){ return cache; }).then(function(j){ if(j){ ST.index = j; lsSet('cc2-index', j); } return j; });
+  }
+
+  // ---------- refresh through the GitHub Action ----------
+  function refresh(inputs, what){
+    if(!ghKey()){ $('keybox').open = true; status('Add your GitHub key first (steps below). It is needed to start a refresh.', 'bad'); $('ghkey').focus(); return; }
+    if(lsGet('cc2-pending')){ status('A refresh is already running. It will show up here when it finishes.'); return; }
+    var req = Math.random().toString(36).slice(2, 10);
+    inputs.request = req;
+    status('Starting the refresh for '+esc(what)+'…');
+    ghApi('/actions/workflows/'+GH.wf+'/dispatches', { method:'POST', body:JSON.stringify({ ref:GH.ref, inputs:inputs }) }).then(function(r){
+      if(r.status===204){ $('zip').value = ''; lsSet('cc2-pending', { req:req, what:what, zip:inputs.zip, store:inputs.store||null, at:Date.now() }); watch(); return; }
+      var why = r.status===401 ? 'GitHub didn’t accept the key. It may be mistyped or expired; make a new one below.'
+        : (r.status===403||r.status===404) ? 'The key can’t start the refresh. Check it has access to coupon-coach with Actions set to “Read and write”.'
+        : 'GitHub said '+r.status+'. Try again in a minute.';
+      status(why, 'bad');
+    }, function(){ status('Couldn’t reach GitHub. Check your connection and try again.', 'bad'); });
+  }
+  function watch(){
+    var p = lsGet('cc2-pending'); if(!p) return;
+    clearTimeout(ST.poll);
+    var mins = Math.max(0, Math.round((Date.now()-p.at)/60000));
+    ghApi('/actions/workflows/'+GH.wf+'/runs?event=workflow_dispatch&per_page=10&t='+Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      var run = j && (j.workflow_runs||[]).filter(function(x){ return (x.display_title||'').indexOf(p.req)>=0; })[0];
+      if(run && run.status==='completed'){
+        lsSet('cc2-pending', null);
+        if(run.conclusion==='success'){
+          status('Done. Loading the new deals…', 'good');
+          return loadIndex(true).then(function(idx){
+            var id = p.store || Object.keys(idx.stores).filter(function(k){ return idx.stores[k].searchedZip===p.zip || idx.stores[k].zip===p.zip; })
+              .sort(function(a,b){ return String(idx.stores[b].updatedAt).localeCompare(String(idx.stores[a].updatedAt)); })[0];
+            return loadStore(id, true).then(function(){ status('New deals loaded for '+esc(AD.store)+' ('+esc(AD.label)+').', 'good'); });
+          }).catch(function(){ status('The refresh finished, but the new deals didn’t load. Reload the page in a minute.', 'bad'); });
+        }
+        status('The refresh didn’t work (CVS may have changed its page or blocked the robot). <a href="'+esc(run.html_url)+'" target="_blank" rel="noopener">See what happened ↗</a>', 'bad');
+        return;
+      }
+      if(Date.now()-p.at > 25*60000){ lsSet('cc2-pending', null); status('The refresh is taking too long. '+(run?'<a href="'+esc(run.html_url)+'" target="_blank" rel="noopener">Check it on GitHub ↗</a>':''), 'bad'); return; }
+      status('Refreshing '+esc(p.what)+': '+(run ? (run.status==='queued' ? 'waiting for GitHub to start' : 'reading CVS’s weekly ad') : 'starting')+'… usually 2–4 minutes'+(mins?' ('+mins+' min so far)':'')+'. You can keep using the app.');
+      ST.poll = setTimeout(watch, 8000);
+    }, function(){ ST.poll = setTimeout(watch, 15000); });
+  }
+
+  $('storesel').addEventListener('change', function(){
+    var id = this.value;
+    if(S.run && !S.run.done && !confirm('You have a roll in progress. Switch stores anyway? Your roll stays, but new plans will use this store’s deals.')){ renderStorePanel(); return; }
+    loadStore(id).catch(function(){ status('Couldn’t load that store’s deals.', 'bad'); });
+  });
+  $('nearby').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-near]'); if(!b) return;
+    var id = b.getAttribute('data-near');
+    if(ST.index && ST.index.stores[id]) return loadStore(id);
+    refresh({ zip:b.getAttribute('data-zip'), store:id }, b.parentNode.firstChild.textContent);
+  });
+  $('refreshbtn').addEventListener('click', function(){
+    var z = $('zip').value.trim();
+    if(z){
+      if(!/^\d{5}$/.test(z)){ $('zip').setAttribute('aria-invalid','true'); status('Enter a 5-digit ZIP code, or leave it empty to refresh the current store.', 'bad'); return; }
+      $('zip').removeAttribute('aria-invalid');
+      return refresh({ zip:z }, 'the CVS nearest '+z);
+    }
+    var cur = ST.index && ST.index.stores[ST.id];
+    if(cur && cur.zip) return refresh({ zip:cur.zip, store:ST.id }, cur.label);
+    refresh({}, 'your saved store');
+  });
+  $('zip').addEventListener('input', function(){ this.removeAttribute('aria-invalid'); $('refreshbtn').textContent = /^\d{5}$/.test(this.value.trim()) ? 'Get deals for the CVS nearest '+this.value.trim() : (ST.index && ST.index.stores[ST.id] ? 'Refresh deals for '+ST.index.stores[ST.id].label.split(',')[0] : 'Refresh deals'); });
+  function renderKey(){ $('keysum').textContent = ghKey() ? 'GitHub key saved on this phone' : 'GitHub key (needed to refresh)'; $('ghkey').value = ''; $('ghkey').placeholder = ghKey() ? 'saved (paste a new one to replace)' : 'github_pat_…'; }
+  $('keysave').addEventListener('click', function(){ var k = $('ghkey').value.trim(); if(!k){ $('ghkey').focus(); return; } lsSet('cc2-key', k); renderKey(); $('keybox').open = false; status('Key saved on this phone. You can refresh now.', 'good'); });
+  $('keyforget').addEventListener('click', function(){ lsSet('cc2-key', null); renderKey(); status('Key removed from this phone.'); });
 
   load();
+  renderAsof();
   renderPills();
   renderPlan();
+  renderKey();
+  $('storename').textContent = AD.store;
   show(location.hash.replace('#',''));
+  loadIndex(false).then(function(idx){
+    if(!idx || !Object.keys(idx.stores).length){ renderStorePanel(); return; }
+    var id = lsGet('cc2-sel'); if(!idx.stores[id]) id = idx.saved || Object.keys(idx.stores)[0];
+    return loadStore(id);
+  }).catch(function(){ renderStorePanel(); }).then(watch);
 })();
 </script>
 </body>

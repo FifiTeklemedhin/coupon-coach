@@ -9,8 +9,16 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const eng = html.slice(html.indexOf('//ENGINE-START'), html.indexOf('//ENGINE-END'));
-const E = vm.runInNewContext(eng + ';({DEALS, GROUPS, CATS, planRoll, buildOffers})');
-const ad = html.match(/var AD = (\{[^}]*\});/)[1];
+// --data deals/store-<id>.json checks a published store file instead of the data built into index.html
+const di = process.argv.indexOf('--data');
+const ctx = vm.createContext({});
+vm.runInContext(eng, ctx);
+let ad = html.match(/var AD = (\{[^}]*\});/)[1];
+if (di > 0) {
+  const j = JSON.parse(fs.readFileSync(path.resolve(process.argv[di + 1]), 'utf8'));
+  ctx.DEALS = j.deals; ctx.GROUPS = j.groups; ad = JSON.stringify(j.ad);
+}
+const E = vm.runInContext('({DEALS, GROUPS, CATS, planRoll, buildOffers})', ctx);
 
 let fail = 0;
 const bad = (m) => { fail++; console.log('  FAIL', m); };

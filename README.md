@@ -18,16 +18,25 @@ eligible items, each with its own link.
 
 ## Deal data
 
-The deals are embedded in `index.html` in the `DEALS` and `GROUPS` arrays (inside the
-`//ENGINE-START` / `//ENGINE-END` block). They were read from CVS's weekly ad for
-**Nov 22-28, 2026** (store: 215 Alewife Brook Pkwy, Cambridge MA, the store CVS defaulted to).
+Each store's deals live in `deals/store-<CVS store number>.json`, and `deals/stores.json` lists the
+stores that have deals. The app loads them on start. The deals built into `index.html` are only a
+fallback for when those files can't load (e.g. opening the file directly).
 
-**Automatic weekly refresh:** every Sunday at 14:00 UTC, the GitHub Action
-`.github/workflows/weekly-refresh.yml` reads the new ad on GitHub's servers, rebuilds the deals,
-runs the engine checks, and opens a pull request whose description is the "Please check" list.
-Merge it (from the GitHub app is fine) and the live site updates. To run it early, open the
-**Actions** tab, pick **Weekly deal refresh**, and click **Run workflow** (optionally with a week
-like `Nov. 29`). The cloud run uses CVS's default store for GitHub's location, so check shelf prices.
+**From the app (phone):** open **Store** under the header.
+- Pick a store you already have deals for, or tap **Get deals** next to a nearby store.
+- Or type a ZIP code and press **Get deals for the CVS nearest …**.
+- **Refresh deals** re-reads the current store's ad.
+
+A refresh runs the GitHub Action `.github/workflows/weekly-refresh.yml`. It opens CVS's weekly ad in
+a real Chrome on GitHub's servers, chooses that store, rebuilds the deals, runs the engine checks, and
+commits the store's file. The app follows the run and loads the new deals when it finishes, usually
+in 2-4 minutes. The first time, the app asks for a GitHub key (a fine-grained token limited to this
+repo with **Actions: Read and write**), and shows the steps. The key is saved only in that phone's
+browser.
+
+**Every Sunday** at 14:00 UTC the Action refreshes the saved store: the last store refreshed from the
+app (marked "Sunday auto-refresh" in the list). The run summary on GitHub lists anything uncertain,
+which the app also shows as "Heads up" notes on the deals.
 
 To refresh by hand on your Mac instead:
 
@@ -37,13 +46,15 @@ npm run refresh      # scrape the ad, rewrite the deals in index.html, run the e
 ```
 
 `npm run refresh` opens Google Chrome in a visible window, loads the weekly ad, and saves what the
-page loads to `data/raw-<week>.json`. It then rewrites `DEALS`, `GROUPS` and `AD` in `index.html` and
+page loads to `data/raw-<week>-<store>.json`. It then rewrites `DEALS`, `GROUPS` and `AD` in `index.html` (the fallback) and
 prints a short "Please check" list (also saved to `data/review-<week>.md`). Review that list and
 `git diff index.html`, fix anything by hand, then push. It never signs in to CVS. If CVS asks you to
 pick a store or do a check, do it in the Chrome window and the script carries on. Keep it to an
 occasional personal run: scraping may conflict with CVS's terms of use. `data/` stays local.
 
 - `npm run refresh -- --week "Nov. 29"` picks a specific week from CVS's dropdown (default: this week).
+- `node tools/scrape-ad.mjs --zip 02139 [--store 1002]` picks the CVS nearest a ZIP (or that store
+  number from the nearby list); `node tools/convert.mjs --publish` then writes `deals/` like the Action.
 - `npm run convert -- --fresh --dry` re-parses without reusing last week's names and search terms.
 
 ## Known limits

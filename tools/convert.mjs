@@ -1,7 +1,9 @@
 // Turn data/raw-<week>.json (from scrape-ad.mjs) into the DEALS / GROUPS data and AD dates in index.html.
 //
-// Usage:  node tools/convert.mjs [data/raw-YYYY-MM-DD.json] [--fresh] [--dry]
+// Usage:  node tools/convert.mjs [data/raw-....json] [--fresh] [--dry] [--publish]
 //   default input: the newest data/raw-*.json
+//   --publish  write deals/store-<id>.json and update deals/stores.json (what the app loads) instead
+//              of rewriting index.html. Carry-over then comes from that store's previous file.
 //   --fresh  don't carry over names/hints/opts/ids from the deals already in index.html
 //   --dry    print the result and the review list, but don't write index.html
 //
@@ -16,12 +18,14 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HTML = path.join(ROOT, 'index.html');
 const argv = process.argv.slice(2);
-const FRESH = argv.includes('--fresh'), DRY = argv.includes('--dry');
+const FRESH = argv.includes('--fresh'), DRY = argv.includes('--dry'), PUBLISH = argv.includes('--publish');
 let rawFile = argv.find((a) => !a.startsWith('--'));
 if (!rawFile) {
-  const files = fs.readdirSync(path.join(ROOT, 'data')).filter((f) => /^raw-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+  const dir = path.join(ROOT, 'data');
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /^raw-\d{4}-\d{2}-\d{2}.*\.json$/.test(f))
+    .sort((x, y) => fs.statSync(path.join(dir, y)).mtimeMs - fs.statSync(path.join(dir, x)).mtimeMs) : [];
   if (!files.length) { console.error('No data/raw-*.json. Run: npm run scrape'); process.exit(1); }
-  rawFile = path.join('data', files.at(-1));
+  rawFile = path.join('data', files[0]);
 }
 const raw = JSON.parse(fs.readFileSync(path.resolve(ROOT, rawFile), 'utf8'));
 const html = fs.readFileSync(HTML, 'utf8');
@@ -29,6 +33,11 @@ const html = fs.readFileSync(HTML, 'utf8');
 // ---------- current data in index.html ----------
 const eng = html.slice(html.indexOf('//ENGINE-START'), html.indexOf('//ENGINE-END'));
 const cur = vm.runInNewContext(eng + ';({DEALS, GROUPS, CATS})');
+const STORE_ID = String(raw.storeId || 'default');
+const STORE_FILE = path.join(ROOT, 'deals', `store-${STORE_ID}.json`);
+if (PUBLISH && fs.existsSync(STORE_FILE)) { // carry over from this store's last published deals
+  const prev = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8')); cur.DEALS = prev.deals; cur.GROUPS = prev.groups;
+}
 const CATS = cur.CATS;
 
 // ---------- helpers ----------
@@ -135,11 +144,15 @@ const KW = [ // product words first: they decide better than brand names
 // Brands that always belong to one of the app's categories (checked before the keyword rules).
 // Add to this when the review list shows a brand landing in the wrong place.
 const BRANDS = [
-  ['Hair Care', /head & shoulders|pantene|elvive|fructis|nutrisse|olia|clairol|kaleidoscope|pardon my fro|watch & sea|conair|infinitipro|loreal ever/],
+  ['Hair Care', /head & shoulders|pantene|elvive|fructis|nutrisse|olia|clairol|kaleidoscope|pardon my fro|watch & sea|conair|infinitipro|loreal ever|tresemm|herbal essences|aussie|ogx/],
   ['Oral Care', /crest|colgate|sensodyne|pronamel|parodontax|oral-b|therabreath|guru nanda|biotene|polident|poligrip|hello kids|scope/],
   ['Shave & Deodorant', /gillette|venus|schick|skintimate|old spice|secret|\baxe\b|norelco|dove men\+care/],
   ['Makeup & Nails', /\bnyx\b|sally hansen|\bkiss\b|ardell/],
-  ['Vitamins & Nutrition', /natrol|irwin naturals|ensure/],
+  ['Vitamins & Nutrition', /natrol|irwin naturals|ensure|nature made|centrum|one a day|vitafusion|olly/],
+  ['Health & Medicine', /nicorette|nicoderm|advil|metamucil|tylenol|motrin|aleve|zyrtec|claritin|mucinex|vicks|dayquil|nyquil|pepto|excedrin|\balign\b|dramamine|tagamet|beano|fleet/],
+  ['Household', /duracell|energizer|batteries|total home|cups|plates|cutlery|ziploc|glad|viva|mega rolls/],
+  ['Beauty', /tweezerman|perfect scents|fragrance/],
+  ['Personal Care', /\bolay\b|\beos\b|cetaphil|cerave|aveeno|jergens/],
   ['Baby', /pampers|huggies|luvs|millie moon/],
   ['Feminine & Adult Care', /kotex|always discreet|depend|poise|cvs brand pads/],
   ['Grocery', /mentos|trident|coke|sprite|dr pepper/],
@@ -297,9 +310,9 @@ const groupsSrc = '  // Spend deals where several products count toward one thre
 const fmt = (s) => { const d = new Date(s + 'T12:00:00'); return { m: d.toLocaleString('en-US', { month: 'short' }), d: d.getDate(), y: d.getFullYear() }; };
 const a = fmt(raw.week.start), b = fmt(raw.week.end);
 const label = a.m === b.m ? `${a.m} ${a.d}–${b.d}, ${b.y}` : `${a.m} ${a.d}–${b.m} ${b.d}, ${b.y}`;
-const title = (s) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\bParkway\b/, 'Pkwy').replace(/\b(Ma|Ny|Ca|Nj|Ct|Ri|Nh|Vt|Me)$/, (x) => x.toUpperCase());
+const title = (s) => s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()).replace(/\b[b-df-hj-np-tv-z]{3,4}\b/gi, (w) => w.toUpperCase()).replace(/\bParkway\b/, 'Pkwy').replace(/\b(Ma|Ny|Ca|Nj|Ct|Ri|Nh|Vt|Me)$/, (x) => x.toUpperCase());
 const oldAd = html.match(/var AD = \{[^}]*\};/)[0];
-const store = raw.store ? `${title(raw.store.split(', ')[0])}, ${title(raw.store.split(', ')[1] || '')} ${raw.store.split(', ')[2] || ''} (CVS default)`.replace(/\s+/g, ' ')
+const store = raw.store ? `${title(raw.store.split(', ')[0])}, ${title(raw.store.split(', ')[1] || '')} ${raw.store.split(', ')[2] || ''}${raw.storeChosen ? '' : ' (CVS default)'}`.replace(/\s+/g, ' ').trim()
   : 'the store CVS picked by default (location not recorded; check shelf prices)'; // e.g. a cloud run
 const adSrc = `var AD = { start:'${raw.week.start}', end:'${raw.week.end}', label:'${label}', store:${q(store)} };`;
 
@@ -338,7 +351,20 @@ const lines = [
 ];
 const report = lines.join('\n');
 console.log(report);
-if (!DRY) {
+if (!DRY && PUBLISH) {
+  const ad = { start: raw.week.start, end: raw.week.end, label, store };
+  const updatedAt = new Date().toISOString();
+  fs.mkdirSync(path.dirname(STORE_FILE), { recursive: true });
+  fs.writeFileSync(STORE_FILE, JSON.stringify({ storeId: STORE_ID, ad, updatedAt, review: review.map((r) => `${r.name}: ${r.why}`), deals: DEALS, groups: GROUPS }, null, 1) + '\n');
+  const idxFile = path.join(ROOT, 'deals', 'stores.json');
+  const idx = fs.existsSync(idxFile) ? JSON.parse(fs.readFileSync(idxFile, 'utf8')) : { saved: null, stores: {} };
+  idx.stores[STORE_ID] = { label: store, zip: raw.storeZip || null, searchedZip: raw.searchedZip || null, week: ad, updatedAt, deals: DEALS.length + GROUPS.length, nearby: raw.nearby?.length ? raw.nearby.map(({ id, address, zip, miles }) => ({ id, address, zip, miles })) : (idx.stores[STORE_ID]?.nearby || []) };
+  if (raw.storeChosen || !idx.saved) idx.saved = STORE_ID; // the Sunday run refreshes the saved store
+  fs.writeFileSync(idxFile, JSON.stringify(idx, null, 1) + '\n');
+  fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'data', `review-${raw.week.start}-${STORE_ID}.md`), report + '\n');
+  console.log(`\nWrote ${path.relative(ROOT, STORE_FILE)} and deals/stores.json.`);
+} else if (!DRY) {
   fs.writeFileSync(HTML, out2);
   fs.writeFileSync(path.join(ROOT, 'data', `review-${raw.week.start}.md`), report + '\n');
   console.log(`\nWrote index.html and data/review-${raw.week.start}.md. Next: npm run check, then look over git diff.`);

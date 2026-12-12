@@ -5,7 +5,9 @@
 // the same way you would, and saves what the page loads. It never signs in. If CVS asks you to
 // pick a store or prove you're human, do that yourself in the window and the script carries on.
 //
-// Usage:  node tools/scrape-ad.mjs [--week "Nov. 29"]
+// Usage:  node tools/scrape-ad.mjs [--week "Nov. 29"] [--zip 02139] [--store 1022]
+//   --zip   pick the nearest CVS to this ZIP (via the site's own "Change your CVS Store" search)
+//   --store with --zip: pick this CVS store number from the search results instead of the nearest
 //   --week  part of the week label in CVS's "This week's ad" dropdown. Default: the week that
 //           contains today, otherwise the next one that starts.
 //
@@ -20,9 +22,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const URL = 'https://www.cvs.com/weeklyad/pageview';
+const AD_URL = 'https://www.cvs.com/weeklyad/pageview';
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const WEEK = arg('--week');
+const ZIP = arg('--zip');
+const STORE = arg('--store');
 const log = (...a) => console.log('[scrape]', ...a);
 
 const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -64,9 +68,10 @@ const ctx = await chromium.launchPersistentContext(path.join(ROOT, 'tools/.chrom
 try {
   const page = ctx.pages()[0] || await ctx.newPage();
   const feeds = {}; // publication id -> products[]
-  let store = null;
+  let store = null, search = null;
   page.on('response', async (r) => {
     const u = r.url();
+    if (process.env.DEBUG && /locator/.test(u)) console.log('LOC', r.status(), u.slice(0, 200));
     const m = u.match(/flipp[^/]*\/(?:[^?]*\/)?publication\/(\d+)\/products/);
     if (m) {
       try {
@@ -75,13 +80,43 @@ try {
       } catch {}
     }
     if (/\/api\/locator\/v2\/stores\/\d+/.test(u)) { try { store = await r.json(); } catch {} }
+    if (/\/api\/locator\/v2\/stores\/search/.test(u) && ZIP && new URL(u).searchParams.get('searchText') === ZIP) { try { search = await r.json(); if (process.env.DEBUG) console.log('SEARCH', u, JSON.stringify(search).slice(0, 400)); } catch (e) { if (process.env.DEBUG) console.log('SEARCH ERR', u, r.status()); } }
   });
 
-  log('Opening', URL);
-  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  log('Opening', AD_URL);
+  await page.goto(AD_URL, { waitUntil: 'domcontentloaded', timeout: 90000 });
   log('Waiting for the ad to load. If CVS shows a store picker or a check, handle it in the Chrome window.');
   await page.waitForSelector('#publications', { timeout: 5 * 60000 });
   await page.waitForTimeout(3000);
+
+  if (ZIP) {
+    log('Choosing the CVS nearest', ZIP, STORE ? `(store ${STORE})` : '');
+    await page.locator('#selected-store-button').click();
+    const box = page.getByPlaceholder('Search').last();
+    await box.waitFor({ timeout: 20000 });
+    await box.click(); await box.fill(ZIP);
+    await page.waitForTimeout(800);
+    if (process.env.DEBUG) console.log('BOX', await box.inputValue());
+    if (!search) await box.locator('xpath=following::button[1]').click();
+    await page.waitForTimeout(1500);
+    if (!search) await box.press('Enter');
+    for (let t = 0; t < 40 && !search; t++) await page.waitForTimeout(500);
+    const list = search?.storeList || [];
+    if (!list.length) throw new Error(`CVS found no stores for "${ZIP}".`);
+    let idx = 0;
+    if (STORE) { idx = list.findIndex((x) => String(x.storeInfo?.storeId) === String(STORE)); if (idx < 0) throw new Error(`Store ${STORE} is not among the stores CVS lists for ${ZIP}.`); }
+    const want = String(list[idx].storeInfo.storeId);
+    for (const k of Object.keys(feeds)) delete feeds[k];
+    store = null;
+    // Click in the page itself: the lower results can sit under CVS's cookie notice, which we leave alone.
+    const sel = page.getByRole('button', { name: /^Select/ }).nth(idx);
+    await sel.waitFor({ timeout: 20000 });
+    await sel.evaluate((el) => el.click());
+    for (let t = 0; t < 60 && String(store?.storeList?.storeInfo?.storeId) !== want; t++) await page.waitForTimeout(500);
+    if (String(store?.storeList?.storeInfo?.storeId) !== want) throw new Error('CVS did not switch to the chosen store.');
+    await page.waitForSelector('#publications', { timeout: 60000 });
+    await page.waitForTimeout(3000);
+  }
 
   const options = await page.locator('#publications option').evaluateAll((os) => os.map((o) => ({ value: o.value, text: o.textContent.trim() })));
   const wk = pickWeek(options);
@@ -105,6 +140,7 @@ try {
   // Cross-check: List View cards (text + Shop-now aria-label). Best effort.
   let cards = [];
   try {
+    await page.keyboard.press('Escape').catch(() => {});
     await page.locator('button.wk-show-list-btn').click({ timeout: 15000 });
     await page.waitForSelector('#grid-scroll-content li', { timeout: 30000 });
     let last = -1;
@@ -124,14 +160,18 @@ try {
   const end = products.find((p) => p.valid_to)?.valid_to || ymd(r.end);
   const a = store?.storeList?.address || null;
   const out = {
-    scrapedAt: new Date().toISOString(), source: URL, publicationId: pubId,
+    scrapedAt: new Date().toISOString(), source: AD_URL, publicationId: pubId,
     week: { start, end, label: wk.text },
     store: a ? [a.street, a.city, a.state].filter(Boolean).join(', ') : null,
+    storeId: store?.storeList?.storeInfo?.storeId || null,
+    storeZip: a?.zip || null,
+    storeChosen: !!ZIP, searchedZip: ZIP || null,
+    nearby: (search?.storeList || []).map((x) => ({ id: x.storeInfo?.storeId, address: [x.address?.street, x.address?.city, x.address?.state].filter(Boolean).join(', '), zip: x.address?.zip, miles: x.distance ?? x.storeInfo?.distance ?? null })),
     feed: products.filter((p) => p.custom_id_field_1 === 'Extrabucks').map((p) => Object.fromEntries(KEEP.filter((k) => k in p).map((k) => [k, p[k]]))),
     cards,
   };
   fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
-  const file = path.join(ROOT, 'data', `raw-${start}.json`);
+  const file = path.join(ROOT, 'data', `raw-${start}-${out.storeId || 'default'}.json`);
   fs.writeFileSync(file, JSON.stringify(out, null, 1));
   log('Saved', path.relative(ROOT, file));
 } finally {

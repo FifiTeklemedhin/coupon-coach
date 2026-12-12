@@ -20,7 +20,8 @@ tick-boxes, asks what they actually paid and their real ExtraBucks balance, and 
 - `index.html` - whole app: CSS, HTML, JS. Visual style is "Pressed Rose" (white page, deep rose #8C435A actions, powder pink and antique gold as decoration only, Fraunces headings, Source Sans 3 body). Keep it light-only.
 - `README.md` - short overview.
 - `tools/` - weekly refresh: `scrape-ad.mjs`, `convert.mjs`, `check-engine.mjs` (`npm run refresh`).
-- `.github/workflows/weekly-refresh.yml` - runs the refresh on GitHub every Sunday and opens a PR.
+- `.github/workflows/weekly-refresh.yml` - refreshes one store's deals on GitHub (from the app, and Sundays).
+- `deals/` - published per-store deals the app loads (`stores.json` + `store-<id>.json`).
 
 ## Code layout (inside index.html)
 - `//ENGINE-START` ... `//ENGINE-END`: pure logic with no DOM access. Contains `DEALS`, `GROUPS`,
@@ -54,13 +55,32 @@ Hand-checked example: Conair $14.99 + 2 Colgate Total at $4.99 minus a $2 coupon
 $24.58 at 7% tax, and earns $10 + $5 = $15.
 
 ## Weekly data refresh
-Automatic: `.github/workflows/weekly-refresh.yml` runs Sundays 14:00 UTC (and on manual dispatch with an
-optional `week` input). It runs the same three scripts under `xvfb-run` on ubuntu-latest, then pushes
-branch `refresh/<week start>` and opens a PR whose body is the review list. Raw data is never
-committed or uploaded. In the cloud CVS picks its default store for the runner's location, so
-`AD.store` falls back to a generic label. A probe run on 2026-11-23 confirmed CVS serves the ad to
-GitHub's runners (128 ExtraBucks items). Do not add bot-detection evasion or call Flipp directly with
-CVS's embedded access token; if CVS starts blocking the runner, fall back to the local run.
+Per-store data: `deals/store-<id>.json` ({storeId, ad, updatedAt, review, deals, groups}) and
+`deals/stores.json` ({saved, stores:{id:{label, zip, searchedZip, week, updatedAt, deals, nearby}}}).
+The app loads `deals/stores.json`, then the selected store (localStorage `cc2-sel`, else `saved`), and
+replaces `DEALS`/`GROUPS`/`AD` at runtime. The data built into `index.html` is only a fallback.
+
+In-app refresh: the Store panel (`#storebox`) starts `.github/workflows/weekly-refresh.yml` via
+`POST /actions/workflows/weekly-refresh.yml/dispatches` with inputs zip, store, request. It uses a
+fine-grained GitHub token (Actions: read/write, this repo only) that the user pastes once; the token is
+stored only in localStorage `cc2-key` on their device. The app finds its run by the `request` id in
+the run name, polls it (state in `cc2-pending`, so it survives reloads), then reads the new files from
+the GitHub contents API, so it doesn't wait for Pages. Fetched store files are cached in
+localStorage (`cc2-index`, `cc2-store-<id>`). Never put a token in the repo or page source.
+
+The Action (also Sundays 14:00 UTC for the saved store) runs the scraper under `xvfb-run` with
+`--zip/--store`. It runs `convert.mjs --publish` and the engine check, then commits `deals/` to the
+branch it ran on (main), so results go live without review. Uncertain items show as "Heads up" flags
+and in the run summary. A refresh from the app makes that store the saved one. Raw data is never
+committed. Do not add bot-detection evasion or call Flipp directly with CVS's embedded access token;
+if CVS starts blocking the runner, fall back to the local run. Ads differ by store (e.g. a Manhattan
+store had 38 ExtraBucks deals vs 120 in Cambridge for Dec 6-12, 2026).
+
+Store choice in the scraper: it opens CVS's "Change your CVS Store" dialog, fills the ZIP and presses
+search (the box searches as you type, so only the response whose searchText equals the full ZIP
+counts). It then clicks the result's Select button in-page, because CVS's cookie notice covers lower
+results and we don't interact with the notice. It waits for `/api/locator/v2/stores/<id>` to confirm
+the switch. The search results (5 nearest) are saved as `nearby`.
 
 Manual: run `npm run refresh` on the user's Mac (`npm install` first). It runs three scripts:
 1. `tools/scrape-ad.mjs` (Playwright). It opens the user's installed Chrome, visible, with its own

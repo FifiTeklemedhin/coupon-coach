@@ -1,0 +1,95 @@
+{
+ "saved": "1022",
+ "stores": {
+  "240": {
+   "label": "6 JFK Street, Cambridge MA",
+   "zip": "02138",
+   "searchedZip": "02138",
+   "week": {
+    "start": "2026-12-06",
+    "end": "2026-12-12",
+    "label": "Dec 6–12, 2026",
+    "store": "6 JFK Street, Cambridge MA"
+   },
+   "updatedAt": "2026-12-12T17:02:38.794Z",
+   "deals": 83,
+   "nearby": [
+    {
+     "id": "240",
+     "address": "6 JFK STREET, CAMBRIDGE, MA",
+     "zip": "02138",
+     "miles": "0.32"
+    },
+    {
+     "id": "717",
+     "address": "36 WHITE STREET, CAMBRIDGE, MA",
+     "zip": "02140",
+     "miles": "0.82"
+    },
+    {
+     "id": "1002",
+     "address": "624 MASSACHUSETTS AVE., CAMBRIDGE, MA",
+     "zip": "02139",
+     "miles": "1.29"
+    },
+    {
+     "id": "8319",
+     "address": "1 DAVIS SQ, SOMERVILLE, MA",
+     "zip": "02144",
+     "miles": "1.31"
+    },
+    {
+     "id": "1022",
+     "address": "215 ALEWIFE BROOK PARKWAY, CAMBRIDGE, MA",
+     "zip": "02138",
+     "miles": "1.38"
+    }
+   ]
+  },
+  "1022": {
+   "label": "215 Alewife Brook Pkwy, Cambridge MA",
+   "zip": "02138",
+   "searchedZip": "02138",
+   "week": {
+    "start": "2026-12-06",
+    "end": "2026-12-12",
+    "label": "Dec 6–12, 2026",
+    "store": "215 Alewife Brook Pkwy, Cambridge MA"
+   },
+   "updatedAt": "2026-12-12T17:02:38.870Z",
+   "deals": 83,
+   "nearby": [
+    {
+     "id": "240",
+     "address": "6 JFK STREET, CAMBRIDGE, MA",
+     "zip": "02138",
+     "miles": "0.32"
+    },
+    {
+     "id": "717",
+     "address": "36 WHITE STREET, CAMBRIDGE, MA",
+     "zip": "02140",
+     "miles": "0.82"
+    },
+    {
+     "id": "1002",
+     "address": "624 MASSACHUSETTS AVE., CAMBRIDGE, MA",
+     "zip": "02139",
+     "miles": "1.29"
+    },
+    {
+     "id": "8319",
+     "address": "1 DAVIS SQ, SOMERVILLE, MA",
+     "zip": "02144",
+     "miles": "1.31"
+    },
+    {
+     "id": "1022",
+     "address": "215 ALEWIFE BROOK PARKWAY, CAMBRIDGE, MA",
+     "zip": "02138",
+     "miles": "1.38"
+    }
+   ]
+  }
+ }
+}

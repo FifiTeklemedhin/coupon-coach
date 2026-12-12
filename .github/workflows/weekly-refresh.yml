@@ -1,50 +1,74 @@
-# Every Sunday: read CVS's new weekly ad, rebuild the deals in index.html, run the engine checks,
-# and open a pull request with the "Please check" list. Merging the PR updates the live site.
-# Raw scraped data is never committed (CVS's ad copy stays out of this public repo).
+# Reads CVS's weekly ad for one store and publishes its deals to deals/store-<id>.json, which the app loads.
+# - Started from the app's "Refresh deals" button (workflow_dispatch with a ZIP and optional store number).
+# - Every Sunday it refreshes the saved store (the last one refreshed from the app; see deals/stores.json).
+# Results go live straight away (commit to the branch it ran on). Anything uncertain is shown in the app
+# as a "Heads up" note and listed in the run summary. Raw scraped data is never committed.
 name: Weekly deal refresh
+run-name: "Refresh ${{ inputs.zip || 'saved store' }} ${{ inputs.request }}"
 on:
   schedule:
     - cron: '0 14 * * 0'   # Sundays 14:00 UTC (9-10am Eastern)
   workflow_dispatch:
     inputs:
+      zip:
+        description: 'ZIP code: use the nearest CVS (blank = the saved store)'
+        required: false
+      store:
+        description: 'CVS store number from the search near that ZIP (optional)'
+        required: false
       week:
-        description: 'Part of the week label in CVS''s dropdown, e.g. "Nov. 29" (blank = current week)'
+        description: 'Part of the week label in CVS''s dropdown, e.g. "Dec. 13" (blank = current week)'
+        required: false
+      request:
+        description: 'Request id set by the app so it can find this run'
         required: false
 permissions:
   contents: write
-  pull-requests: write
 concurrency: weekly-refresh
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      IN_ZIP: ${{ inputs.zip }}
+      IN_STORE: ${{ inputs.store }}
+      IN_WEEK: ${{ inputs.week }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Read the weekly ad (real Chrome in a virtual display)
-        run: xvfb-run -a node tools/scrape-ad.mjs ${WEEK:+--week "$WEEK"}
-        env: { WEEK: '${{ inputs.week }}' }
-        timeout-minutes: 10
-      - name: Rebuild deals
-        run: node tools/convert.mjs
-      - name: Engine checks
-        run: node tools/check-engine.mjs
-      - name: Open a pull request
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - name: Pick the store
         run: |
-          if git diff --quiet index.html; then echo "No changes to the deals."; exit 0; fi
-          START=$(node -e "console.log(JSON.parse(require('fs').readFileSync(require('fs').readdirSync('data').filter(f=>f.startsWith('raw-')).sort().map(f=>'data/'+f).pop())).week.start)")
-          BR="refresh/$START"
+          ZIP="$IN_ZIP"; STORE="$IN_STORE"
+          if [ -n "$ZIP" ] && ! [[ "$ZIP" =~ ^[0-9]{5}$ ]]; then echo "::error::ZIP must be 5 digits"; exit 1; fi
+          if [ -n "$STORE" ] && ! [[ "$STORE" =~ ^[0-9]{1,6}$ ]]; then echo "::error::Store must be a number"; exit 1; fi
+          if [ -z "$ZIP" ] && [ -f deals/stores.json ]; then
+            # the saved store: search its own ZIP and pick it by number
+            read -r ZIP STORE < <(node -e "const j=require('./deals/stores.json'),s=j.stores[j.saved];if(s&&s.zip&&j.saved!=='default')console.log(s.zip,j.saved)")
+          fi
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"; echo "STORE=$STORE" >> "$GITHUB_ENV"
+          echo "Store: ${ZIP:-CVS default} ${STORE}"
+      - name: Read the weekly ad (real Chrome in a virtual display)
+        run: xvfb-run -a node tools/scrape-ad.mjs ${IN_WEEK:+--week "$IN_WEEK"} ${ZIP:+--zip "$ZIP"} ${STORE:+--store "$STORE"}
+        timeout-minutes: 10
+      - name: Build the deals
+        run: node tools/convert.mjs --publish
+      - name: Engine checks
+        run: |
+          ID=$(node -e "const f=require('fs'),d='data/';const r=f.readdirSync(d).filter(x=>x.startsWith('raw-')).map(x=>d+x).sort((a,b)=>f.statSync(b).mtimeMs-f.statSync(a).mtimeMs)[0];console.log(require('./'+r).storeId||'default')")
+          node tools/check-engine.mjs --data "deals/store-$ID.json"
+          { echo "## Deals for store $ID"; echo; cat data/review-*-"$ID".md; } >> "$GITHUB_STEP_SUMMARY"
+          echo "ID=$ID" >> "$GITHUB_ENV"
+      - name: Publish
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -C "$BR"
-          git add index.html
-          git commit -m "Refresh deals for the CVS ad week of $START"
-          git push -f origin "$BR"
-          { echo "Automated weekly refresh. Review the list below, then merge to update the live app."; echo;
-            echo "Note: read on GitHub's servers, so CVS picks its default store for that location. The ad is mostly national, but check shelf prices."; echo;
-            cat data/review-$START.md; } > body.md
-          if gh pr view "$BR" >/dev/null 2>&1; then gh pr edit "$BR" --body-file body.md;
-          else gh pr create --base main --head "$BR" --title "Deals for the CVS ad week of $START" --body-file body.md; fi
+          git add deals/
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -q -m "Deals for CVS store $ID ($(node -e "console.log(require('./deals/stores.json').stores['$ID'].week.label)"))"
+          for i in 1 2 3; do
+            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
