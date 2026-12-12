@@ -1,5 +1,5 @@
 {
- "saved": "1022",
+ "saved": "1002",
  "stores": {
   "240": {
    "label": "6 JFK Street, Cambridge MA",
@@ -43,6 +43,51 @@
      "address": "215 ALEWIFE BROOK PARKWAY, CAMBRIDGE, MA",
      "zip": "02138",
      "miles": "1.38"
+    }
+   ]
+  },
+  "1002": {
+   "label": "624 Massachusetts Ave., Cambridge MA",
+   "zip": "02139",
+   "searchedZip": "02139",
+   "week": {
+    "start": "2026-12-06",
+    "end": "2026-12-12",
+    "label": "Dec 6–12, 2026",
+    "store": "624 Massachusetts Ave., Cambridge MA"
+   },
+   "updatedAt": "2026-12-12T17:07:06.515Z",
+   "deals": 83,
+   "nearby": [
+    {
+     "id": "1002",
+     "address": "624 MASSACHUSETTS AVE., CAMBRIDGE, MA",
+     "zip": "02139",
+     "miles": "0.05"
+    },
+    {
+     "id": "240",
+     "address": "6 JFK STREET, CAMBRIDGE, MA",
+     "zip": "02138",
+     "miles": "0.94"
+    },
+    {
+     "id": "11242",
+     "address": "238 MAIN STREET, CAMBRIDGE, MA",
+     "zip": "02142",
+     "miles": "1.02"
+    },
+    {
+     "id": "16773",
+     "address": "180 SOMERVILLE AVE, SOMERVILLE, MA",
+     "zip": "02143",
+     "miles": "1.05"
+    },
+    {
+     "id": "1876",
+     "address": "900 COMMONWEALTH AVENUE, BOSTON, MA",
+     "zip": "02215",
+     "miles": "1.17"
     }
    ]
   },
