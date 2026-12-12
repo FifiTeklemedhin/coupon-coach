@@ -41,11 +41,15 @@ tick-boxes, asks what they actually paid and their real ExtraBucks balance, and 
 - Deals with no shelf price in the ad are skipped until the user types a price (state in `S.prices`).
 - Wanted items ("Something specific?", `S.want`, passed as `cfg.must`): the user searches deals or
   pastes CVS.com links (the product name is read from the link's path, since CVS pages can't be
-  fetched). Each wanted item gets two ways to buy it, sharing `mk`: on its deal (whatever the
-  categories; spend deals buy one item and top up with "any other eligible" items to reach the
-  threshold), or as a plain purchase with no ExtraBucks. The plan uses exactly one way per item. With
-  wanted items, the score switches to least cash: 0.9*ExtraBucks left - cash + 0.05*shelf. So extras
-  from the chosen categories only get in when they pay for themselves. Plans that don't include every
+  fetched). Numbers don't count when matching deals. Each wanted item gets two ways to buy it
+  (offers carry `mks`, the wanted keys they cover):
+  - on its deal, whatever the categories. Wanted items on the same deal go in together. Short of a
+    spend threshold or a buy-N count, the offer adds an "another item from the same deal" top-up,
+    budgeted at no less than `TOPUP_MIN` ($5) so cash is never underestimated.
+  - as a plain purchase with no ExtraBucks.
+  The plan uses exactly one way per item. With wanted items the score is
+  `0.4*ExtraBucks left - cash + 0.3*shelf`. So leftover ExtraBucks get rolled into category deals,
+  but extra cash only goes to nearly free extras (about 3x their cost in value). Plans missing a
   wanted item are rejected. If none fit, `infeasible` and `need` (cheapest cash) are returned.
   `missing` lists items still needing a price. The coach drops items already bought (`run.got`) when
   it re-plans.

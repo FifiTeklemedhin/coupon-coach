@@ -869,44 +869,56 @@ details.elig li .plink { display: flex; }
   }
 
   // cfg.must: things the shopper wants no matter what: [{key, deal:<deal/group id or null>, name, price, url}].
-  // Each wanted item gets up to two ways to buy it (offers sharing mk = its key); the plan uses exactly one:
-  //  - on its deal, whatever the categories. For a spend deal it buys one of the item and tops up with
-  //    other eligible products to reach the threshold. For a buy-N deal it buys N.
+  // Each wanted item gets up to two ways to buy it; the plan uses exactly one (offers carry mks, the
+  // wanted keys they cover):
+  //  - on its deal, whatever the categories. Wanted items on the same deal go in together. If they don't
+  //    reach a spend deal's threshold or a buy-N deal's count, the offer adds "any other eligible" items,
+  //    budgeted at no less than TOPUP_MIN each so the cash estimate is never too low.
   //  - as a plain purchase (no ExtraBucks), paid for with ExtraBucks from the other steps.
+  var TOPUP_MIN = 5;
+  function wantedOnDeal(d, ms, cfg){
+    var items = ms.map(function(m){ return {name:m.name, qty:1, price:m.price, opts:null, url:m.url||null}; });
+    var gross = ms.reduce(function(t,m){ return t+m.price; }, 0), top = 0, shortBy = 0;
+    if(d.type==='spend' && gross < d.min){ shortBy = Math.round((d.min-gross)*100)/100; top = Math.max(shortBy, TOPUP_MIN); }
+    if(d.type==='buy' && ms.length < (d.n||1)){
+      if(ms.length===1){ items[0].qty = d.n; gross = ms[0].price*d.n; if(d.bogo) gross = grossFor(ms[0].price, d.n, true); }
+      else { var more = d.n-ms.length; shortBy = 0; top = Math.max(TOPUP_MIN, gross/ms.length)*more; }
+    }
+    if(top>0) items.push({ name:d.name, qty:1, price:top, opts:d.opts||null, topup:true, shortBy:shortBy, min:d.min||null, more:d.type==='buy' ? d.n-ms.length : 0 });
+    gross += top;
+    var mv = 0, clip = [];
+    if(d.mfr && d.mfr.v>0 && cfg.clip){ mv = Math.min(gross, d.mfr.v * Math.max(1, Math.floor((d.type==='buy'?d.n:1)/(d.mfr.onQty||1)))); clip.push(d.name+': $'+mv.toFixed(2)+' manufacturer coupon (digital)'); }
+    return { id:d.id, label:d.name, items:items, shelf:gross, after:Math.max(0, gross-mv), ecb:d.ecb, clip:clip, card:!!d.card, flag:d.flag||null,
+      must:true, mks:ms.map(function(m){ return m.key; }), wanted:ms.map(function(m){ return m.name; }).join(', ') };
+  }
   function buildOffers(cfg){
-    var out = [], used = cfg.used||[], cats = cfg.cats, musts = cfg.must||[], missing = [], mustDeal = {};
-    musts.forEach(function(m){ if(m.deal) mustDeal[m.deal] = m; });
-    function tag(o, m){ o.must = true; o.mk = m.key; o.wanted = m.name; return o; }
+    var out = [], used = cfg.used||[], cats = cfg.cats, musts = cfg.must||[], missing = [], byDeal = {};
+    musts.forEach(function(m){ if(m.deal) (byDeal[m.deal] = byDeal[m.deal] || []).push(m); });
     DEALS.forEach(function(d){
-      var m = mustDeal[d.id];
+      var ms = byDeal[d.id];
       if(used.indexOf(d.id)>=0 || !(d.ecb>0)) return;
-      if(m && m.price>0){
-        if(d.type==='spend' && m.price < d.min){
-          var top = Math.round((d.min - m.price)*100)/100, gross = m.price + top;
-          out.push(tag({ id:d.id, label:d.name, items:[{name:m.name, qty:1, price:m.price, opts:null, url:m.url||null},
-            {name:'Any other '+d.name+' to reach $'+d.min, qty:1, price:top, opts:d.opts||null, topup:true}],
-            shelf:gross, after:gross, ecb:d.ecb, clip:[], card:!!d.card, flag:d.flag||null }, m));
-        } else {
-          var o = dealOffer(d, m.price, cfg);
-          if(o){ o.items[0].name = m.name; o.items[0].url = m.url||null; out.push(tag(o, m)); }
-        }
+      if(ms){
+        var priced = ms.filter(function(m){ return m.price>0; });
+        if(priced.length===ms.length) out.push(wantedOnDeal(d, priced, cfg));
+        return;
       }
-      if(!m && cats.indexOf(d.cat)>=0){
+      if(cats.indexOf(d.cat)>=0){
         var price = (cfg.prices && cfg.prices[d.id]>0) ? cfg.prices[d.id] : d.price;
         if(!(price>0)) return;
         var o2 = dealOffer(d, price, cfg); if(o2) out.push(o2);
       }
     });
     GROUPS.forEach(function(g){
-      var m = mustDeal[g.id];
-      if(used.indexOf(g.id)>=0 || (!m && cats.indexOf(g.cat)<0)) return;
-      var o = groupOffer(g, cfg); if(o) out.push(m ? tag(o, m) : o);
+      var ms = byDeal[g.id];
+      if(used.indexOf(g.id)>=0 || (!ms && cats.indexOf(g.cat)<0)) return;
+      var o = groupOffer(g, cfg);
+      if(o){ if(ms){ o.must = true; o.mks = ms.map(function(m){ return m.key; }); o.wanted = ms.map(function(m){ return m.name; }).join(', '); } out.push(o); }
     });
     musts.forEach(function(m){
       if(used.indexOf('must:'+m.key)>=0) return;
       if(!(m.price>0)){ if(!(m.deal && GROUPS.some(function(g){ return g.id===m.deal; }))) missing.push(m); return; }
-      out.push(tag({ id:'must:'+m.key, label:m.name, items:[{name:m.name, qty:1, price:m.price, opts:null, url:m.url||null}],
-        shelf:m.price, after:m.price, ecb:0, clip:[], card:false, flag:null, plain:true }, m));
+      out.push({ id:'must:'+m.key, label:m.name, items:[{name:m.name, qty:1, price:m.price, opts:null, url:m.url||null}],
+        shelf:m.price, after:m.price, ecb:0, clip:[], card:false, flag:null, plain:true, must:true, mks:[m.key], wanted:m.name });
     });
     out.missing = missing;
     return out;
@@ -915,7 +927,7 @@ details.elig li .plink { display: flex; }
   function planRoll(cfg){
     var offers = buildOffers(cfg), taxf = 1 + Math.max(0,cfg.tax)/100, budget = Math.max(0,cfg.budget);
     var mustKeys = [];
-    offers.forEach(function(o){ if(o.mk && mustKeys.indexOf(o.mk)<0) mustKeys.push(o.mk); });
+    offers.forEach(function(o){ (o.mks||[]).forEach(function(k){ if(mustKeys.indexOf(k)<0) mustKeys.push(k); }); });
     var want = (cfg.must||[]).length > 0;
     var moves = [];
     offers.forEach(function(a,i){
@@ -926,7 +938,10 @@ details.elig li .plink { display: flex; }
     // Default: most value (shelf + ExtraBucks - cash). With wanted items: least cash out of pocket for a
     // plan that includes them all. Leftover ExtraBucks count at 90%, and a small share of shelf value lets
     // free or nearly free extras in. Extras that cost more than they bring back lose.
-    function score(s){ return cfg._probe ? -s.cash : want ? (0.9*s.E - s.cash + 0.05*s.shelf) : (s.shelf + s.E - s.cash); }
+    // With wanted items: least cash first. Leftover ExtraBucks count at 40% and shelf value at 30%, so the
+    // roll spends leftover ExtraBucks on category deals (store credit that expires is worth less than
+    // cash), while extra cash goes to an extra only when it is nearly free (about 3x its cost in value).
+    function score(s){ return cfg._probe ? -s.cash : want ? (0.4*s.E - s.cash + 0.3*s.shelf) : (s.shelf + s.E - s.cash); }
     function hasAll(s){ return s.mks.length === mustKeys.length; }
     function rank(s){ return score(s) + 1000*s.mks.length; }
     var beam = [start], best = hasAll(start) ? start : null, bestScore = best ? score(start) : -Infinity;
@@ -937,7 +952,7 @@ details.elig li .plink { display: flex; }
           var ids = m.map(function(x){return x.id;});
           for(var q=0;q<ids.length;q++) if(s.ids.indexOf(ids[q])>=0) return;
           var mks = s.mks.slice();
-          for(q=0;q<m.length;q++) if(m[q].mk){ if(mks.indexOf(m[q].mk)>=0) return; mks.push(m[q].mk); } // one way per wanted item
+          for(q=0;q<m.length;q++) for(var z=0;z<(m[q].mks||[]).length;z++){ if(mks.indexOf(m[q].mks[z])>=0) return; mks.push(m[q].mks[z]); } // one way per wanted item
           var after = 0, shelf = 0, ecb = 0;
           m.forEach(function(x){ after+=x.after; shelf+=x.shelf; ecb+=x.ecb; });
           var due = after*taxf, apply = Math.min(s.E, due), cash = due-apply;
@@ -1018,11 +1033,15 @@ details.elig li .plink { display: flex; }
     }).join('');
   }
 
+  function topupText(it){
+    if(it.more) return 'Plus '+it.more+' more from the same deal ('+it.name+')';
+    return 'Plus another item from the same deal ('+it.name+'): your item is '+money(it.shortBy)+' short of the $'+it.min+' needed';
+  }
   function stepCard(st, idx, opts){
     var items = [], clip = [], card = false;
     st.offers.forEach(function(o){ items = items.concat(o.items); clip = clip.concat(o.clip); if(o.card) card = true; });
     var h = '<div class="step"><div class="step-h"><b>Transaction '+(idx+1)+'</b><span class="muted">Earns '+money(r2(st.earn))+' ExtraBucks</span></div><div class="step-b">';
-    h += items.map(function(it){ return '<div class="item"><div class="it"><span>'+(it.topup ? esc(it.name) : it.qty+' × '+esc(it.name))+'</span><span>'+(it.topup ? 'at least '+money(r2(it.price)) : money(r2(it.price))+' ea.')+'</span></div>'+itemLinks(it)+'</div>'; }).join('');
+    h += items.map(function(it){ return '<div class="item"><div class="it"><span>'+(it.topup ? esc(topupText(it)) : it.qty+' × '+esc(it.name))+'</span><span>'+(it.topup ? 'budget '+money(r2(it.price)) : money(r2(it.price))+' ea.')+'</span></div>'+itemLinks(it)+'</div>'; }).join('');
     if(clip.length) h += '<div class="muted"><b>Clip first:</b> '+clip.map(esc).join('; ')+'</div>';
     st.offers.forEach(function(o){ if(o.flag) h += '<div class="alert">'+esc(o.flag)+'</div>'; });
     h += '<div class="kv"><div><small>Use ExtraBucks</small><b>'+money(r2(st.apply))+'</b></div><div><small>You pay</small><b>'+money(r2(st.cash))+'</b></div><div><small>ExtraBucks after</small><b>'+money(r2(st.eAfter))+'</b></div></div>';
@@ -1077,17 +1096,17 @@ details.elig li .plink { display: flex; }
       if(q) return q;
       var segs = x.pathname.split('/').filter(Boolean).map(function(p){ try{ return decodeURIComponent(p); }catch(e){ return p; } });
       var seg = segs.filter(function(p){ return /[a-z]-[a-z]/i.test(p); }).sort(function(a,b){ return b.length-a.length; })[0] || segs.pop() || '';
-      return seg.replace(/-?(prodid|skuid|sku|pid)-?\d+.*$/i,'').replace(/\.html?$/i,'').replace(/[-_+]+/g,' ').trim();
+      return seg.replace(/-?(prodid|skuid|sku|pid)-?\d+.*$/i,'').replace(/\.html?$/i,'').replace(/(\d)-(\d{1,2})(?=-(in|inch|oz|fl|ml|ct|mm|lb)\b)/gi,'$1.$2').replace(/[-_+]+/g,' ').trim();
     }catch(e){ return ''; }
   }
   function titleish(t){ t = t.trim(); return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
   function findDeals(q){
-    var qt = wtoks(q); if(!qt.length) return [];
+    var qt = wtoks(q).filter(function(t){ return !/^[\d.]+$/.test(t); }); if(!qt.length) return [];
     var cands = DEALS.filter(function(d){ return d.ecb>0; }).map(function(d){ return { id:d.id, name:d.name, text:dealText(d), cat:d.cat, nameT:wtoks(d.name), moreT:wtoks((d.opts||[]).join(' ')+' '+d.cat) }; })
       .concat(GROUPS.map(function(g){ return { id:g.id, name:g.label, text:'Group deal: '+g.items.map(function(i){ return i.name; }).join('; '), cat:g.cat, nameT:wtoks(g.label+' '+g.items.map(function(i){ return i.name; }).join(' ')), moreT:wtoks(g.items.map(function(i){ return (i.opts||[]).join(' '); }).join(' ')+' '+g.cat) }; }));
     cands.forEach(function(c){
       var sc = 0;
-      qt.forEach(function(t, i){ if(c.nameT.indexOf(t)>=0) sc += (i===0 ? 3 : 2); else if(c.moreT.indexOf(t)>=0) sc += 1; });
+      qt.forEach(function(t, i){ if(/^[\d.]+$/.test(t)) return; if(c.nameT.indexOf(t)>=0) sc += (i===0 ? 3 : 2); else if(c.moreT.indexOf(t)>=0) sc += 1; });
       c.score = sc;
     });
     return cands.filter(function(c){ return c.score>=2; }).sort(function(a,b){ return b.score-a.score; }).slice(0,5);
@@ -1114,7 +1133,7 @@ details.elig li .plink { display: flex; }
   function renderWant(){
     $('wantlist').innerHTML = S.want.map(function(w){
       var d = wantDeal(w), note;
-      if(d) note = d.items ? 'On the group deal “'+d.label+'”' : 'On the deal: '+dealText(d)+(d.type==='spend' ? '. If your item is under $'+d.min+', the plan adds other eligible items to reach it.' : '');
+      if(d) note = d.items ? 'On the group deal “'+d.label+'”' : 'On the deal: '+dealText(d)+(d.type==='spend' ? '. If you’re under $'+d.min+', the plan adds another eligible item (budgeted at $'+TOPUP_MIN+' or more).' : '');
       else if(w.deal) note = 'No deal for this at this store this week. It is bought with ExtraBucks from the roll.';
       else note = 'No ExtraBucks deal. It is bought with ExtraBucks from the roll where possible.';
       return '<div><span class="what"><b>'+esc(w.name)+'</b><br><span class="muted">'+esc(note)+'</span>'+(w.url && /^https?:\/\//i.test(w.url) ? ' <a class="plink" href="'+esc(w.url)+'" target="_blank" rel="noopener">link ↗</a>' : '')+'</span>'+
@@ -1155,7 +1174,7 @@ details.elig li .plink { display: flex; }
     var t = [];
     t.push({id:'t1', text:'Open the CVS app and have your ExtraCare card ready (scan it or enter your phone number at the register).'});
     if(clip.length) t.push({id:'t2', text:'In the app, clip: '+clip.join('; ')+'.'});
-    items.forEach(function(it,k){ t.push({id:'t3'+k, item:it, text: it.topup ? 'Also pick up at least '+money(r2(it.price))+' more of the same deal (the ad says: '+it.name.replace(/^Any other /,'any ').replace(/ to reach .*/,'')+') so the total reaches the spend amount.' : 'Pick up '+it.qty+' × '+it.name+'. The tag should read about '+money(r2(it.price))+' each.'}); });
+    items.forEach(function(it,k){ t.push({id:'t3'+k, item:it, text: it.topup ? topupText(it)+'. Pick the cheapest one you’d actually use; the plan budgets '+money(r2(it.price))+' for it.' : 'Pick up '+it.qty+' × '+it.name+'. The tag should read about '+money(r2(it.price))+' each.'}); });
     if(st.apply>0.005) t.push({id:'t4', text:'At the register, scan your card first, then apply '+money(r2(st.apply))+' of ExtraBucks.'});
     else t.push({id:'t4', text:'At the register, scan your card. You have no ExtraBucks to use yet.'});
     t.push({id:'t5', text:'Expect to pay about '+money(r2(st.cash))+'. If the screen shows more than '+money(r2(st.cash+1))+', stop and ask the cashier before you pay.'});
@@ -1202,7 +1221,7 @@ details.elig li .plink { display: flex; }
     var ids = []; st.offers.forEach(function(o){ ids.push(o.id); });
     r.history.push({shelf:st.shelf, ids:ids, paid:paid});
     r.spent += paid; r.bal = bal; r.used = r.used.concat(ids);
-    st.offers.forEach(function(o){ if(o.mk) (r.got = r.got || []).push(o.mk); });
+    st.offers.forEach(function(o){ (o.mks||[]).forEach(function(k){ (r.got = r.got || []).push(k); }); });
     var cfg = cfgNow();
     cfg.must = cfg.must.filter(function(m){ return (r.got||[]).indexOf(m.key)<0; });
     cfg.ecb0 = bal; cfg.budget = Math.max(0, r.budget - r.spent); cfg.used = r.used; cfg.maxSteps = Math.max(0, r.maxSteps - r.history.length);
