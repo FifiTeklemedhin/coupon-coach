@@ -6,7 +6,7 @@
   "label": "Dec 6–12, 2026",
   "store": "6 JFK Street, Cambridge MA"
  },
- "updatedAt": "2026-12-12T17:02:38.794Z",
+ "updatedAt": "2026-12-12T17:48:09.571Z",
  "review": [
   "Puffs: counts toward \"Spend $30 on Scott or Kleenex, get $10 back\" but the ad shows no price, so it was left out of that group",
   "Hallmark Christmas, Chanukah & New Year single cards with a retail of 1.99 and up (excluding boxed cards): category: could not tell"
@@ -27,17 +27,34 @@
    ]
   },
   {
-   "id": "hc1206_2",
+   "id": "hc1206_6",
    "cat": "Hair Care",
-   "name": "Selsun Blue dandruff shampoo 11 oz (BOGO 50% off)",
+   "name": "Conair hair appliances",
+   "price": null,
+   "type": "spend",
+   "min": 40,
+   "ecb": 15,
+   "card": 1,
+   "opts": [
+    "Conair hair appliances"
+   ]
+  },
+  {
+   "id": "hc9",
+   "cat": "Hair Care",
+   "name": "Garnier Nutrisse or Olia hair color",
    "price": null,
    "type": "buy",
    "n": 2,
-   "ecb": 6,
+   "ecb": 4,
    "card": 1,
-   "bogo": 1,
+   "mfr": {
+    "v": 5,
+    "onQty": 2
+   },
    "opts": [
-    "Selsun Blue dandruff shampoo 11 oz"
+    "Garnier Nutrisse hair color",
+    "Garnier Olia hair color"
    ]
   },
   {
@@ -75,17 +92,33 @@
    ]
   },
   {
-   "id": "hc1206_4",
+   "id": "hc1206_10",
    "cat": "Hair Care",
-   "name": "Garnier Whole Blends shampoo or conditioner v (2 for $10)",
-   "price": 5,
+   "name": "L'oreal hair color",
+   "price": null,
    "type": "buy",
    "n": 2,
-   "ecb": 3,
+   "ecb": 4,
+   "card": 1,
+   "mfr": {
+    "v": 6,
+    "onQty": 2
+   },
+   "opts": [
+    "L'oreal hair color"
+   ]
+  },
+  {
+   "id": "hc1206_9",
+   "cat": "Hair Care",
+   "name": "Herbal Essences hair care",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 4,
    "card": 1,
    "opts": [
-    "Garnier Whole Blends shampoo",
-    "Garnier conditioner v"
+    "Herbal Essences hair care"
    ]
   },
   {
@@ -104,47 +137,17 @@
    ]
   },
   {
-   "id": "hc1206_5",
+   "id": "hc1206_4",
    "cat": "Hair Care",
-   "name": "TRESemmé (excludes gift sets)",
-   "price": null,
+   "name": "Garnier Whole Blends shampoo or conditioner v (2 for $10)",
+   "price": 5,
    "type": "buy",
    "n": 2,
-   "ecb": 4,
+   "ecb": 3,
    "card": 1,
    "opts": [
-    "TRESemmé"
-   ]
-  },
-  {
-   "id": "hc9",
-   "cat": "Hair Care",
-   "name": "Garnier Nutrisse or Olia hair color",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 4,
-   "card": 1,
-   "mfr": {
-    "v": 5,
-    "onQty": 2
-   },
-   "opts": [
-    "Garnier Nutrisse hair color",
-    "Garnier Olia hair color"
-   ]
-  },
-  {
-   "id": "hc1206_6",
-   "cat": "Hair Care",
-   "name": "Conair hair appliances",
-   "price": null,
-   "type": "spend",
-   "min": 40,
-   "ecb": 15,
-   "card": 1,
-   "opts": [
-    "Conair hair appliances"
+    "Garnier Whole Blends shampoo",
+    "Garnier conditioner v"
    ]
   },
   {
@@ -158,6 +161,33 @@
    "card": 1,
    "opts": [
     "Mielle hair care"
+   ]
+  },
+  {
+   "id": "hc1206_5",
+   "cat": "Hair Care",
+   "name": "TRESemmé (excludes gift sets)",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 4,
+   "card": 1,
+   "opts": [
+    "TRESemmé"
+   ]
+  },
+  {
+   "id": "hc1206_2",
+   "cat": "Hair Care",
+   "name": "Selsun Blue dandruff shampoo 11 oz (BOGO 50% off)",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 6,
+   "card": 1,
+   "bogo": 1,
+   "opts": [
+    "Selsun Blue dandruff shampoo 11 oz"
    ]
   },
   {
@@ -176,110 +206,6 @@
     "American Crew hair care",
     "Undetectable men's hair color",
     "Curve 2.5 oz"
-   ]
-  },
-  {
-   "id": "hc1206_9",
-   "cat": "Hair Care",
-   "name": "Herbal Essences hair care",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 4,
-   "card": 1,
-   "opts": [
-    "Herbal Essences hair care"
-   ]
-  },
-  {
-   "id": "hc1206_10",
-   "cat": "Hair Care",
-   "name": "L'oreal hair color",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 4,
-   "card": 1,
-   "mfr": {
-    "v": 6,
-    "onQty": 2
-   },
-   "opts": [
-    "L'oreal hair color"
-   ]
-  },
-  {
-   "id": "oc1206_1",
-   "cat": "Oral Care",
-   "name": "Colgate Total 5.1 oz, value pk. paste, Sensitive/Gum Expert 2 ct., 360°, Total manual brush 2-4 ct. or mouthwash 500mL",
-   "price": null,
-   "type": "spend",
-   "min": 10,
-   "ecb": 3,
-   "card": 1,
-   "mfr": {
-    "v": 2
-   },
-   "opts": [
-    "Colgate Total 5.1 oz",
-    "Colgate value pk. paste",
-    "Sensitive/Gum Expert 2 ct.",
-    "Colgate 360°",
-    "Total manual brush 2-4 ct.",
-    "Colgate mouthwash 500mL"
-   ]
-  },
-  {
-   "id": "oc1206_2",
-   "cat": "Oral Care",
-   "name": "Crest toothpaste, Oral-B toothbrush, floss or Fixodent 2-4 pk. (excludes kids)",
-   "price": null,
-   "type": "spend",
-   "min": 15,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "Crest toothpaste",
-    "Oral-B toothbrush",
-    "Crest floss",
-    "Fixodent 2-4 pk."
-   ]
-  },
-  {
-   "id": "oc1206_3",
-   "cat": "Oral Care",
-   "name": "Sensodyne, Pronamel or Parodontax",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 5,
-   "card": 1,
-   "mfr": {
-    "v": 1
-   },
-   "opts": [
-    "Sensodyne",
-    "Sensodyne Pronamel",
-    "Sensodyne Parodontax"
-   ]
-  },
-  {
-   "id": "oc1206_4",
-   "cat": "Oral Care",
-   "name": "Colgate Optic White Stain Fighter 3.8-4.2 oz, Max 6.3 oz, Total 3.3 oz or 2in1 4.6 oz toothpaste (2 for $8)",
-   "price": 4,
-   "type": "buy",
-   "n": 2,
-   "ecb": 5,
-   "card": 1,
-   "mfr": {
-    "v": 2
-   },
-   "opts": [
-    "Colgate Optic White Stain Fighter 3.8-4.2 oz",
-    "Max 6.3 oz",
-    "Total 3.3 oz",
-    "Colgate 2in1 4.6 oz toothpaste"
    ]
   },
   {
@@ -305,37 +231,19 @@
    ]
   },
   {
-   "id": "oc1206_6",
+   "id": "oc1206_2",
    "cat": "Oral Care",
-   "name": "Colgate Optic White Pro Series, Advanced, Sensitive 3-6 oz, value pk, paste, 360° Gum Health brush 1-4 ct., Enamel Strength or Optic White Advanced mouthwash 473-500mL",
+   "name": "Crest toothpaste, Oral-B toothbrush, floss or Fixodent 2-4 pk. (excludes kids)",
    "price": null,
    "type": "spend",
    "min": 15,
    "ecb": 5,
-   "mfr": {
-    "v": 5,
-    "onQty": 2
-   },
-   "opts": [
-    "Colgate Optic White Pro Series",
-    "Colgate Advanced",
-    "Sensitive 3-6 oz",
-    "Colgate value pk",
-    "Colgate paste",
-    "Colgate 360° Gum Health brush 1-4 ct."
-   ]
-  },
-  {
-   "id": "oc1206_7",
-   "cat": "Oral Care",
-   "name": "Cocofloss",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 5,
    "card": 1,
    "opts": [
-    "Cocofloss"
+    "Crest toothpaste",
+    "Oral-B toothbrush",
+    "Crest floss",
+    "Fixodent 2-4 pk."
    ]
   },
   {
@@ -357,16 +265,82 @@
    ]
   },
   {
-   "id": "oc1206_9",
+   "id": "oc1206_4",
    "cat": "Oral Care",
-   "name": "Boka oral care",
+   "name": "Colgate Optic White Stain Fighter 3.8-4.2 oz, Max 6.3 oz, Total 3.3 oz or 2in1 4.6 oz toothpaste (2 for $8)",
+   "price": 4,
+   "type": "buy",
+   "n": 2,
+   "ecb": 5,
+   "card": 1,
+   "mfr": {
+    "v": 2
+   },
+   "opts": [
+    "Colgate Optic White Stain Fighter 3.8-4.2 oz",
+    "Max 6.3 oz",
+    "Total 3.3 oz",
+    "Colgate 2in1 4.6 oz toothpaste"
+   ]
+  },
+  {
+   "id": "oc1206_1",
+   "cat": "Oral Care",
+   "name": "Colgate Total 5.1 oz, value pk. paste, Sensitive/Gum Expert 2 ct., 360°, Total manual brush 2-4 ct. or mouthwash 500mL",
+   "price": null,
+   "type": "spend",
+   "min": 10,
+   "ecb": 3,
+   "card": 1,
+   "mfr": {
+    "v": 2
+   },
+   "opts": [
+    "Colgate Total 5.1 oz",
+    "Colgate value pk. paste",
+    "Sensitive/Gum Expert 2 ct.",
+    "Colgate 360°",
+    "Total manual brush 2-4 ct.",
+    "Colgate mouthwash 500mL"
+   ]
+  },
+  {
+   "id": "oc1206_6",
+   "cat": "Oral Care",
+   "name": "Colgate Optic White Pro Series, Advanced, Sensitive 3-6 oz, value pk, paste, 360° Gum Health brush 1-4 ct., Enamel Strength or Optic White Advanced mouthwash 473-500mL",
+   "price": null,
+   "type": "spend",
+   "min": 15,
+   "ecb": 5,
+   "mfr": {
+    "v": 5,
+    "onQty": 2
+   },
+   "opts": [
+    "Colgate Optic White Pro Series",
+    "Colgate Advanced",
+    "Sensitive 3-6 oz",
+    "Colgate value pk",
+    "Colgate paste",
+    "Colgate 360° Gum Health brush 1-4 ct."
+   ]
+  },
+  {
+   "id": "oc1206_3",
+   "cat": "Oral Care",
+   "name": "Sensodyne, Pronamel or Parodontax",
    "price": null,
    "type": "buy",
    "n": 2,
    "ecb": 5,
    "card": 1,
+   "mfr": {
+    "v": 1
+   },
    "opts": [
-    "Boka oral care"
+    "Sensodyne",
+    "Sensodyne Pronamel",
+    "Sensodyne Parodontax"
    ]
   },
   {
@@ -384,34 +358,29 @@
    ]
   },
   {
-   "id": "sd1206_1",
-   "cat": "Shave & Deodorant",
-   "name": "Old Spice hair care",
+   "id": "oc1206_9",
+   "cat": "Oral Care",
+   "name": "Boka oral care",
    "price": null,
    "type": "buy",
    "n": 2,
-   "ecb": 4,
+   "ecb": 5,
    "card": 1,
-   "mfr": {
-    "v": 3
-   },
    "opts": [
-    "Old Spice hair care"
+    "Boka oral care"
    ]
   },
   {
-   "id": "sd1206_2",
-   "cat": "Shave & Deodorant",
-   "name": "Gillette or Venus disposable razors (BOGO 50% off)",
+   "id": "oc1206_7",
+   "cat": "Oral Care",
+   "name": "Cocofloss",
    "price": null,
    "type": "buy",
    "n": 2,
-   "ecb": 3,
+   "ecb": 5,
    "card": 1,
-   "bogo": 1,
    "opts": [
-    "Gillette disposable razors",
-    "Venus disposable razors"
+    "Cocofloss"
    ]
   },
   {
@@ -426,68 +395,6 @@
    "opts": [
     "Gillette Fusion5 razors",
     "Venus ComfortGlide Freesia razors"
-   ]
-  },
-  {
-   "id": "sd1206_4",
-   "cat": "Shave & Deodorant",
-   "name": "Dove or MEN+Care deodorant (excludes sprays, twin pks., whole body and holiday treats)",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 4,
-   "card": 1,
-   "opts": [
-    "Dove deodorant",
-    "MEN+Care deodorant"
-   ]
-  },
-  {
-   "id": "sd8",
-   "cat": "Shave & Deodorant",
-   "name": "Philips Norelco shave products",
-   "price": null,
-   "type": "spend",
-   "min": 25,
-   "ecb": 10,
-   "card": 1,
-   "hint": "The TikTok used nose trimmers at about $12.99 each.",
-   "opts": [
-    "Philips Norelco nose trimmer",
-    "Philips Norelco multigroom",
-    "Philips Norelco shaver"
-   ]
-  },
-  {
-   "id": "sd1206_5",
-   "cat": "Shave & Deodorant",
-   "name": "GilletteLabs, Venus MoistureGlide, SensitiveGlide or Extra Smooth Sensitive razors (excludes gift sets)",
-   "price": 14.99,
-   "type": "buy",
-   "n": 2,
-   "ecb": 10,
-   "card": 1,
-   "opts": [
-    "GilletteLabs razors",
-    "Venus MoistureGlide razors",
-    "SensitiveGlide razors",
-    "Extra Smooth Sensitive razors"
-   ]
-  },
-  {
-   "id": "sd5",
-   "cat": "Shave & Deodorant",
-   "name": "Gillette/Venus razors or cartridges",
-   "price": 12.99,
-   "type": "buy",
-   "n": 2,
-   "ecb": 8,
-   "card": 1,
-   "opts": [
-    "Gillette razor",
-    "Gillette cartridges",
-    "Venus razor",
-    "Venus cartridges"
    ]
   },
   {
@@ -509,6 +416,99 @@
    ]
   },
   {
+   "id": "sd1206_2",
+   "cat": "Shave & Deodorant",
+   "name": "Gillette or Venus disposable razors (BOGO 50% off)",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 3,
+   "card": 1,
+   "bogo": 1,
+   "opts": [
+    "Gillette disposable razors",
+    "Venus disposable razors"
+   ]
+  },
+  {
+   "id": "sd1206_1",
+   "cat": "Shave & Deodorant",
+   "name": "Old Spice hair care",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 4,
+   "card": 1,
+   "mfr": {
+    "v": 3
+   },
+   "opts": [
+    "Old Spice hair care"
+   ]
+  },
+  {
+   "id": "sd5",
+   "cat": "Shave & Deodorant",
+   "name": "Gillette/Venus razors or cartridges",
+   "price": 12.99,
+   "type": "buy",
+   "n": 2,
+   "ecb": 8,
+   "card": 1,
+   "opts": [
+    "Gillette razor",
+    "Gillette cartridges",
+    "Venus razor",
+    "Venus cartridges"
+   ]
+  },
+  {
+   "id": "sd1206_5",
+   "cat": "Shave & Deodorant",
+   "name": "GilletteLabs, Venus MoistureGlide, SensitiveGlide or Extra Smooth Sensitive razors (excludes gift sets)",
+   "price": 14.99,
+   "type": "buy",
+   "n": 2,
+   "ecb": 10,
+   "card": 1,
+   "opts": [
+    "GilletteLabs razors",
+    "Venus MoistureGlide razors",
+    "SensitiveGlide razors",
+    "Extra Smooth Sensitive razors"
+   ]
+  },
+  {
+   "id": "sd8",
+   "cat": "Shave & Deodorant",
+   "name": "Philips Norelco shave products",
+   "price": null,
+   "type": "spend",
+   "min": 25,
+   "ecb": 10,
+   "card": 1,
+   "hint": "The TikTok used nose trimmers at about $12.99 each.",
+   "opts": [
+    "Philips Norelco nose trimmer",
+    "Philips Norelco multigroom",
+    "Philips Norelco shaver"
+   ]
+  },
+  {
+   "id": "sd1206_4",
+   "cat": "Shave & Deodorant",
+   "name": "Dove or MEN+Care deodorant (excludes sprays, twin pks., whole body and holiday treats)",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 4,
+   "card": 1,
+   "opts": [
+    "Dove deodorant",
+    "MEN+Care deodorant"
+   ]
+  },
+  {
    "id": "sd1206_6",
    "cat": "Shave & Deodorant",
    "name": "AXE deodorant, body spray, wash or shower gel (excludes twin pk. and gift sets)",
@@ -525,50 +525,51 @@
    ]
   },
   {
-   "id": "b1206_1",
+   "id": "b4",
    "cat": "Beauty",
-   "name": "Tweezerman beauty tools",
+   "name": "L'Oreal cosmetics",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "L'Oreal mascara",
+    "L'Oreal foundation",
+    "L'Oreal lipstick"
+   ]
+  },
+  {
+   "id": "b7",
+   "cat": "Beauty",
+   "name": "CoverGirl cosmetics",
    "price": null,
    "type": "spend",
-   "min": 20,
+   "min": 15,
    "ecb": 5,
    "card": 1,
    "opts": [
-    "Tweezerman beauty tools"
+    "CoverGirl mascara",
+    "CoverGirl foundation",
+    "CoverGirl lipstick"
    ]
   },
   {
-   "id": "b1206_2",
+   "id": "b5",
    "cat": "Beauty",
-   "name": "Neutrogena makeup remover cleansing towelettes (excludes 7 and 21 ct.)",
+   "name": "Maybelline cosmetics",
    "price": null,
    "type": "buy",
    "n": 2,
-   "ecb": 4,
+   "ecb": 6,
    "card": 1,
    "mfr": {
-    "v": 4,
-    "onQty": 2
+    "v": 2
    },
    "opts": [
-    "Neutrogena makeup remover cleansing towelettes"
-   ]
-  },
-  {
-   "id": "b1206_3",
-   "cat": "Beauty",
-   "name": "Almay cosmetics or makeup remover",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 5,
-   "card": 1,
-   "mfr": {
-    "v": 3
-   },
-   "opts": [
-    "Almay cosmetics",
-    "Almay makeup remover"
+    "Maybelline mascara",
+    "Maybelline foundation",
+    "Maybelline lipstick"
    ]
   },
   {
@@ -591,64 +592,20 @@
    ]
   },
   {
-   "id": "b1206_4",
+   "id": "b1206_3",
    "cat": "Beauty",
-   "name": "Perfect Scents fragrances",
-   "price": null,
-   "type": "buy",
-   "n": 1,
-   "ecb": 8,
-   "card": 1,
-   "opts": [
-    "Perfect Scents fragrances"
-   ]
-  },
-  {
-   "id": "b4",
-   "cat": "Beauty",
-   "name": "L'Oreal cosmetics",
+   "name": "Almay cosmetics or makeup remover",
    "price": null,
    "type": "buy",
    "n": 2,
    "ecb": 5,
-   "card": 1,
-   "opts": [
-    "L'Oreal mascara",
-    "L'Oreal foundation",
-    "L'Oreal lipstick"
-   ]
-  },
-  {
-   "id": "b5",
-   "cat": "Beauty",
-   "name": "Maybelline cosmetics",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 6,
    "card": 1,
    "mfr": {
-    "v": 2
+    "v": 3
    },
    "opts": [
-    "Maybelline mascara",
-    "Maybelline foundation",
-    "Maybelline lipstick"
-   ]
-  },
-  {
-   "id": "b7",
-   "cat": "Beauty",
-   "name": "CoverGirl cosmetics",
-   "price": null,
-   "type": "spend",
-   "min": 15,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "CoverGirl mascara",
-    "CoverGirl foundation",
-    "CoverGirl lipstick"
+    "Almay cosmetics",
+    "Almay makeup remover"
    ]
   },
   {
@@ -681,46 +638,46 @@
    ]
   },
   {
-   "id": "m4",
-   "cat": "Makeup & Nails",
-   "name": "Ardell false eyelashes",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "Ardell false lashes"
-   ]
-  },
-  {
-   "id": "m1206_1",
-   "cat": "Makeup & Nails",
-   "name": "NYX Professional or holiday makeup (excludes holiday gift sets)",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 5,
-   "opts": [
-    "NYX Professional makeup",
-    "NYX holiday makeup"
-   ]
-  },
-  {
-   "id": "m1206_2",
-   "cat": "Makeup & Nails",
-   "name": "one+ other cotton, nail, beauty tools, polish remover or Pop•arazzi nail care",
+   "id": "b1206_1",
+   "cat": "Beauty",
+   "name": "Tweezerman beauty tools",
    "price": null,
    "type": "spend",
-   "min": 12,
-   "ecb": 4,
+   "min": 20,
+   "ecb": 5,
    "card": 1,
    "opts": [
-    "one+ other cotton",
-    "one+ nail nail care",
-    "one+ beauty tools",
-    "one+ polish remover",
-    "Pop•arazzi nail care"
+    "Tweezerman beauty tools"
+   ]
+  },
+  {
+   "id": "b1206_4",
+   "cat": "Beauty",
+   "name": "Perfect Scents fragrances",
+   "price": null,
+   "type": "buy",
+   "n": 1,
+   "ecb": 8,
+   "card": 1,
+   "opts": [
+    "Perfect Scents fragrances"
+   ]
+  },
+  {
+   "id": "b1206_2",
+   "cat": "Beauty",
+   "name": "Neutrogena makeup remover cleansing towelettes (excludes 7 and 21 ct.)",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 4,
+   "card": 1,
+   "mfr": {
+    "v": 4,
+    "onQty": 2
+   },
+   "opts": [
+    "Neutrogena makeup remover cleansing towelettes"
    ]
   },
   {
@@ -748,6 +705,214 @@
    "opts": [
     "essie nail polish",
     "essie care"
+   ]
+  },
+  {
+   "id": "m1206_1",
+   "cat": "Makeup & Nails",
+   "name": "NYX Professional or holiday makeup (excludes holiday gift sets)",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 5,
+   "opts": [
+    "NYX Professional makeup",
+    "NYX holiday makeup"
+   ]
+  },
+  {
+   "id": "m4",
+   "cat": "Makeup & Nails",
+   "name": "Ardell false eyelashes",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "Ardell false lashes"
+   ]
+  },
+  {
+   "id": "m1206_2",
+   "cat": "Makeup & Nails",
+   "name": "one+ other cotton, nail, beauty tools, polish remover or Pop•arazzi nail care",
+   "price": null,
+   "type": "spend",
+   "min": 12,
+   "ecb": 4,
+   "card": 1,
+   "opts": [
+    "one+ other cotton",
+    "one+ nail nail care",
+    "one+ beauty tools",
+    "one+ polish remover",
+    "Pop•arazzi nail care"
+   ]
+  },
+  {
+   "id": "pc6",
+   "cat": "Personal Care",
+   "name": "Nivea hand & body lotion or facial care",
+   "price": null,
+   "type": "spend",
+   "min": 20,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "Nivea body lotion",
+    "Nivea hand cream",
+    "Nivea face cream"
+   ]
+  },
+  {
+   "id": "pc1206_4",
+   "cat": "Personal Care",
+   "name": "Johnson's, Desitin, Aveeno kids or baby care",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "Johnson's care",
+    "Desitin care",
+    "Aveeno kids",
+    "Johnson's baby care"
+   ]
+  },
+  {
+   "id": "pc1206_7",
+   "cat": "Personal Care",
+   "name": "Olay Regenerist serum, micro- sculpting, night recovery cream 1.7 oz, lotion 2.5 oz, duo pack 5 oz or lip plumper 0.5 oz",
+   "price": null,
+   "type": "spend",
+   "min": 30,
+   "ecb": 8,
+   "card": 1,
+   "hint": "The ad mentions a digital manufacturer coupon but not its amount.",
+   "opts": [
+    "Olay Regenerist serum",
+    "Olay micro- sculpting",
+    "Olay night recovery cream 1.7 oz",
+    "Olay lotion 2.5 oz",
+    "Olay duo pack 5 oz",
+    "Olay lip plumper 0.5 oz"
+   ]
+  },
+  {
+   "id": "pc1206_2",
+   "cat": "Personal Care",
+   "name": "Olay Regenerist Eyes, Whips or Ingredients Collections",
+   "price": null,
+   "type": "spend",
+   "min": 30,
+   "ecb": 8,
+   "card": 1,
+   "hint": "The ad mentions a digital manufacturer coupon but not its amount.",
+   "opts": [
+    "Olay Regenerist Eyes",
+    "Olay Whips",
+    "Ingredients Collections"
+   ]
+  },
+  {
+   "id": "pc1206_5",
+   "cat": "Personal Care",
+   "name": "Olay Regenerist Max or Super Serum facial care collection",
+   "price": null,
+   "type": "spend",
+   "min": 30,
+   "ecb": 8,
+   "card": 1,
+   "mfr": {
+    "v": 15,
+    "onQty": 2
+   },
+   "opts": [
+    "Olay Regenerist Max facial care collection",
+    "Super Serum facial care collection"
+   ]
+  },
+  {
+   "id": "pc1206_8",
+   "cat": "Personal Care",
+   "name": "Neutrogena Hydro Boost facial moisturizers, Collagen Bank, Rapid Tone, Rapid Wrinkle or Triple Age Repair",
+   "price": null,
+   "type": "spend",
+   "min": 20,
+   "ecb": 5,
+   "card": 1,
+   "mfr": {
+    "v": 5
+   },
+   "opts": [
+    "Neutrogena Hydro Boost facial moisturizers",
+    "Collagen Bank",
+    "Rapid Tone",
+    "Rapid Wrinkle",
+    "Triple Age Repair"
+   ]
+  },
+  {
+   "id": "pc1206_10",
+   "cat": "Personal Care",
+   "name": "Neutrogena acne care",
+   "price": null,
+   "type": "spend",
+   "min": 10,
+   "ecb": 3,
+   "card": 1,
+   "mfr": {
+    "v": 3.5
+   },
+   "opts": [
+    "Neutrogena acne care"
+   ]
+  },
+  {
+   "id": "pc1206_6",
+   "cat": "Personal Care",
+   "name": "Aveeno facial care",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 4,
+   "card": 1,
+   "mfr": {
+    "v": 5
+   },
+   "opts": [
+    "Aveeno facial care"
+   ]
+  },
+  {
+   "id": "pc1206_3",
+   "cat": "Personal Care",
+   "name": "Burt's Bees facial care",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 3,
+   "card": 1,
+   "opts": [
+    "Burt's Bees facial care"
+   ]
+  },
+  {
+   "id": "pc1206_11",
+   "cat": "Personal Care",
+   "name": "Garnier facial care",
+   "price": null,
+   "type": "spend",
+   "min": 15,
+   "ecb": 4,
+   "card": 1,
+   "mfr": {
+    "v": 3
+   },
+   "opts": [
+    "Garnier facial care"
    ]
   },
   {
@@ -783,139 +948,6 @@
    ]
   },
   {
-   "id": "pc1206_2",
-   "cat": "Personal Care",
-   "name": "Olay Regenerist Eyes, Whips or Ingredients Collections",
-   "price": null,
-   "type": "spend",
-   "min": 30,
-   "ecb": 8,
-   "card": 1,
-   "hint": "The ad mentions a digital manufacturer coupon but not its amount.",
-   "opts": [
-    "Olay Regenerist Eyes",
-    "Olay Whips",
-    "Ingredients Collections"
-   ]
-  },
-  {
-   "id": "pc1206_3",
-   "cat": "Personal Care",
-   "name": "Burt's Bees facial care",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 3,
-   "card": 1,
-   "opts": [
-    "Burt's Bees facial care"
-   ]
-  },
-  {
-   "id": "pc1206_4",
-   "cat": "Personal Care",
-   "name": "Johnson's, Desitin, Aveeno kids or baby care",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "Johnson's care",
-    "Desitin care",
-    "Aveeno kids",
-    "Johnson's baby care"
-   ]
-  },
-  {
-   "id": "pc1206_5",
-   "cat": "Personal Care",
-   "name": "Olay Regenerist Max or Super Serum facial care collection",
-   "price": null,
-   "type": "spend",
-   "min": 30,
-   "ecb": 8,
-   "card": 1,
-   "mfr": {
-    "v": 15,
-    "onQty": 2
-   },
-   "opts": [
-    "Olay Regenerist Max facial care collection",
-    "Super Serum facial care collection"
-   ]
-  },
-  {
-   "id": "pc1206_6",
-   "cat": "Personal Care",
-   "name": "Aveeno facial care",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 4,
-   "card": 1,
-   "mfr": {
-    "v": 5
-   },
-   "opts": [
-    "Aveeno facial care"
-   ]
-  },
-  {
-   "id": "pc6",
-   "cat": "Personal Care",
-   "name": "Nivea hand & body lotion or facial care",
-   "price": null,
-   "type": "spend",
-   "min": 20,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "Nivea body lotion",
-    "Nivea hand cream",
-    "Nivea face cream"
-   ]
-  },
-  {
-   "id": "pc1206_7",
-   "cat": "Personal Care",
-   "name": "Olay Regenerist serum, micro- sculpting, night recovery cream 1.7 oz, lotion 2.5 oz, duo pack 5 oz or lip plumper 0.5 oz",
-   "price": null,
-   "type": "spend",
-   "min": 30,
-   "ecb": 8,
-   "card": 1,
-   "hint": "The ad mentions a digital manufacturer coupon but not its amount.",
-   "opts": [
-    "Olay Regenerist serum",
-    "Olay micro- sculpting",
-    "Olay night recovery cream 1.7 oz",
-    "Olay lotion 2.5 oz",
-    "Olay duo pack 5 oz",
-    "Olay lip plumper 0.5 oz"
-   ]
-  },
-  {
-   "id": "pc1206_8",
-   "cat": "Personal Care",
-   "name": "Neutrogena Hydro Boost facial moisturizers, Collagen Bank, Rapid Tone, Rapid Wrinkle or Triple Age Repair",
-   "price": null,
-   "type": "spend",
-   "min": 20,
-   "ecb": 5,
-   "card": 1,
-   "mfr": {
-    "v": 5
-   },
-   "opts": [
-    "Neutrogena Hydro Boost facial moisturizers",
-    "Collagen Bank",
-    "Rapid Tone",
-    "Rapid Wrinkle",
-    "Triple Age Repair"
-   ]
-  },
-  {
    "id": "pc1206_9",
    "cat": "Personal Care",
    "name": "eos hand & body (excludes lip)",
@@ -929,35 +961,105 @@
    ]
   },
   {
-   "id": "pc1206_10",
-   "cat": "Personal Care",
-   "name": "Neutrogena acne care",
+   "id": "hm1206_8",
+   "cat": "Health & Medicine",
+   "name": "adult Dramamine, Tagamet, Beano or Fleet brand",
    "price": null,
    "type": "spend",
    "min": 10,
    "ecb": 3,
    "card": 1,
-   "mfr": {
-    "v": 3.5
-   },
    "opts": [
-    "Neutrogena acne care"
+    "adult Dramamine brand",
+    "Tagamet brand",
+    "Beano brand",
+    "Fleet brand"
    ]
   },
   {
-   "id": "pc1206_11",
-   "cat": "Personal Care",
-   "name": "Garnier facial care",
+   "id": "hm1206_7",
+   "cat": "Health & Medicine",
+   "name": "adult Align",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 10,
+   "card": 1,
+   "opts": [
+    "adult Align"
+   ]
+  },
+  {
+   "id": "hm1206_3",
+   "cat": "Health & Medicine",
+   "name": "adult Pepto-Bismol",
    "price": null,
    "type": "spend",
-   "min": 15,
-   "ecb": 4,
+   "min": 20,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "adult Pepto-Bismol"
+   ]
+  },
+  {
+   "id": "hm1206_5",
+   "cat": "Health & Medicine",
+   "name": "adult Metamucil",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 8,
+   "card": 1,
+   "opts": [
+    "adult Metamucil"
+   ]
+  },
+  {
+   "id": "hm1206_10",
+   "cat": "Health & Medicine",
+   "name": "adult Advil 72 ct. or larger or Targeted Relief cream",
+   "price": null,
+   "type": "spend",
+   "min": 20,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "adult Advil 72 ct.",
+    "adult larger cream",
+    "Targeted Relief cream"
+   ]
+  },
+  {
+   "id": "hm1206_4",
+   "cat": "Health & Medicine",
+   "name": "Excedrin",
+   "price": null,
+   "type": "spend",
+   "min": 20,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "Excedrin"
+   ]
+  },
+  {
+   "id": "hm1206_9",
+   "cat": "Health & Medicine",
+   "name": "adult Tylenol, Motrin 75 ct. or larger or Tylenol Precise",
+   "price": null,
+   "type": "spend",
+   "min": 25,
+   "ecb": 5,
    "card": 1,
    "mfr": {
-    "v": 3
+    "v": 2
    },
    "opts": [
-    "Garnier facial care"
+    "adult Tylenol",
+    "Motrin 75 ct.",
+    "adult larger",
+    "Tylenol Precise"
    ]
   },
   {
@@ -990,45 +1092,6 @@
    ]
   },
   {
-   "id": "hm1206_3",
-   "cat": "Health & Medicine",
-   "name": "adult Pepto-Bismol",
-   "price": null,
-   "type": "spend",
-   "min": 20,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "adult Pepto-Bismol"
-   ]
-  },
-  {
-   "id": "hm1206_4",
-   "cat": "Health & Medicine",
-   "name": "Excedrin",
-   "price": null,
-   "type": "spend",
-   "min": 20,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "Excedrin"
-   ]
-  },
-  {
-   "id": "hm1206_5",
-   "cat": "Health & Medicine",
-   "name": "adult Metamucil",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 8,
-   "card": 1,
-   "opts": [
-    "adult Metamucil"
-   ]
-  },
-  {
    "id": "hm1206_6",
    "cat": "Health & Medicine",
    "name": "AZO, Estroven feminine care supplements or AZO pain relievers",
@@ -1040,82 +1103,6 @@
    "opts": [
     "AZO pain relievers",
     "Estroven feminine care supplements"
-   ]
-  },
-  {
-   "id": "hm1206_7",
-   "cat": "Health & Medicine",
-   "name": "adult Align",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 10,
-   "card": 1,
-   "opts": [
-    "adult Align"
-   ]
-  },
-  {
-   "id": "hm1206_8",
-   "cat": "Health & Medicine",
-   "name": "adult Dramamine, Tagamet, Beano or Fleet brand",
-   "price": null,
-   "type": "spend",
-   "min": 10,
-   "ecb": 3,
-   "card": 1,
-   "opts": [
-    "adult Dramamine brand",
-    "Tagamet brand",
-    "Beano brand",
-    "Fleet brand"
-   ]
-  },
-  {
-   "id": "hm1206_9",
-   "cat": "Health & Medicine",
-   "name": "adult Tylenol, Motrin 75 ct. or larger or Tylenol Precise",
-   "price": null,
-   "type": "spend",
-   "min": 25,
-   "ecb": 5,
-   "card": 1,
-   "mfr": {
-    "v": 2
-   },
-   "opts": [
-    "adult Tylenol",
-    "Motrin 75 ct.",
-    "adult larger",
-    "Tylenol Precise"
-   ]
-  },
-  {
-   "id": "hm1206_10",
-   "cat": "Health & Medicine",
-   "name": "adult Advil 72 ct. or larger or Targeted Relief cream",
-   "price": null,
-   "type": "spend",
-   "min": 20,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "adult Advil 72 ct.",
-    "adult larger cream",
-    "Targeted Relief cream"
-   ]
-  },
-  {
-   "id": "vn1206_1",
-   "cat": "Vitamins & Nutrition",
-   "name": "Force Factor dietary supplements",
-   "price": null,
-   "type": "spend",
-   "min": 25,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "Force Factor dietary supplements"
    ]
   },
   {
@@ -1133,6 +1120,19 @@
    ]
   },
   {
+   "id": "vn1206_1",
+   "cat": "Vitamins & Nutrition",
+   "name": "Force Factor dietary supplements",
+   "price": null,
+   "type": "spend",
+   "min": 25,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "Force Factor dietary supplements"
+   ]
+  },
+  {
    "id": "ba1206_1",
    "cat": "Baby",
    "name": "Pampers bagged Swaddlers, Baby Dry, Cruisers 360º or Easy Ups (3 for $33)",
@@ -1146,20 +1146,6 @@
     "Baby Dry",
     "Cruisers 360º",
     "Easy Ups"
-   ]
-  },
-  {
-   "id": "fa1206_1",
-   "cat": "Feminine & Adult Care",
-   "name": "Always Discreet pads or liners",
-   "price": null,
-   "type": "spend",
-   "min": 20,
-   "ecb": 5,
-   "card": 1,
-   "opts": [
-    "Always Discreet pads",
-    "Always liners"
    ]
   },
   {
@@ -1195,6 +1181,20 @@
    },
    "opts": [
     "U by Kotex"
+   ]
+  },
+  {
+   "id": "fa1206_1",
+   "cat": "Feminine & Adult Care",
+   "name": "Always Discreet pads or liners",
+   "price": null,
+   "type": "spend",
+   "min": 20,
+   "ecb": 5,
+   "card": 1,
+   "opts": [
+    "Always Discreet pads",
+    "Always liners"
    ]
   },
   {
@@ -1261,30 +1261,6 @@
   }
  ],
  "groups": [
-  {
-   "id": "hhl",
-   "cat": "Household",
-   "label": "Spend $15 on Lysol, get $3 back",
-   "min": 15,
-   "ecb": 3,
-   "card": 1,
-   "items": [
-    {
-     "name": "Lysol disinfecting wipes 75-80 ct",
-     "price": 8.49,
-     "opts": [
-      "Lysol disinfecting wipes 75-80 ct"
-     ]
-    },
-    {
-     "name": "Finish Powerball Ultimate tabs 28 ct",
-     "price": 12.99,
-     "opts": [
-      "Finish Powerball Ultimate tabs 28 ct"
-     ]
-    }
-   ]
-  },
   {
    "id": "hh10",
    "cat": "Household",
@@ -1372,20 +1348,20 @@
      ]
     },
     {
-     "name": "Tide 73-84 oz",
-     "price": 14.99,
-     "mfr": 3,
-     "opts": [
-      "Tide 73-84 oz"
-     ]
-    },
-    {
      "name": "Charmin Ultra 12 mega rolls or Bounty 6 double rolls",
      "price": 14.99,
      "mfr": 2,
      "opts": [
       "Charmin Ultra 12 mega rolls",
       "Bounty 6 double rolls"
+     ]
+    },
+    {
+     "name": "Tide 73-84 oz",
+     "price": 14.99,
+     "mfr": 3,
+     "opts": [
+      "Tide 73-84 oz"
      ]
     },
     {
@@ -1421,6 +1397,30 @@
      "opts": [
       "Charmin Ultra 6 mega rolls",
       "Bounty 2 triple rolls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hhl",
+   "cat": "Household",
+   "label": "Spend $15 on Lysol, get $3 back",
+   "min": 15,
+   "ecb": 3,
+   "card": 1,
+   "items": [
+    {
+     "name": "Lysol disinfecting wipes 75-80 ct",
+     "price": 8.49,
+     "opts": [
+      "Lysol disinfecting wipes 75-80 ct"
+     ]
+    },
+    {
+     "name": "Finish Powerball Ultimate tabs 28 ct",
+     "price": 12.99,
+     "opts": [
+      "Finish Powerball Ultimate tabs 28 ct"
      ]
     }
    ]
