@@ -151,6 +151,21 @@ header::after {
 .asof.stale { padding: 10px 12px; background: var(--bad-soft); color: var(--bad); border-left: 3px solid var(--bad); }
 .asof.stale::before { background: var(--bad); }
 
+/* Things you want. */
+.want { display: flex; flex-direction: column; gap: 10px; }
+.want .search { display: flex; gap: 8px; }
+.want .search input { flex: 1 1 auto; }
+.want .search .btn { flex: none; width: auto; }
+.matches, .wantlist { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; }
+.matches:empty, .wantlist:empty { display: none; }
+.matches > div, .wantlist > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 10px 12px; }
+.matches > div + div, .wantlist > div + div { border-top: 1px solid var(--line); }
+.matches .what, .wantlist .what { flex: 1 1 200px; min-width: 0; }
+.matches .btn, .wantlist .btn { width: auto; min-height: 44px; padding: 8px 12px; font-size: 14px; flex: none; }
+.wantlist label.f { flex: 0 0 120px; flex-direction: row; align-items: center; gap: 6px; }
+.wantlist input { min-height: 44px; padding: 8px 10px; font-size: 16px; }
+.wantlist .x { min-width: 44px; }
+
 /* Store picker and refresh. */
 .storebox { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .storebox > summary {
@@ -619,8 +634,18 @@ details.elig li .plink { display: flex; }
   <section id="v-plan" class="col" hidden>
     <div class="card">
       <h2>What do you want?</h2>
+      <div class="want">
+        <label class="f" for="wantq" style="flex:none">Something specific? (optional)</label>
+        <p class="muted" style="margin:-4px 0 0">Search this week's deals, or paste CVS.com product links (one or more). The roll is built around these, for the least cash.</p>
+        <div class="search">
+          <input id="wantq" type="search" enterkeyhint="search" autocomplete="off" placeholder="e.g. conair curling wand, or a link">
+          <button class="btn" id="wantgo" type="button">Find</button>
+        </div>
+        <div class="matches" id="matches"></div>
+        <div class="wantlist" id="wantlist"></div>
+      </div>
       <div>
-        <p class="muted" style="margin-bottom:8px">Categories (pick any)</p>
+        <p class="muted" style="margin-bottom:8px" id="catlabel">Categories (pick any)</p>
         <div class="pills" id="catpills"></div>
       </div>
       <div class="row">
@@ -843,55 +868,102 @@ details.elig li .plink { display: flex; }
     return best;
   }
 
+  // cfg.must: things the shopper wants no matter what: [{key, deal:<deal/group id or null>, name, price, url}].
+  // Each wanted item gets up to two ways to buy it (offers sharing mk = its key); the plan uses exactly one:
+  //  - on its deal, whatever the categories. For a spend deal it buys one of the item and tops up with
+  //    other eligible products to reach the threshold. For a buy-N deal it buys N.
+  //  - as a plain purchase (no ExtraBucks), paid for with ExtraBucks from the other steps.
   function buildOffers(cfg){
-    var out = [], used = cfg.used||[], cats = cfg.cats;
+    var out = [], used = cfg.used||[], cats = cfg.cats, musts = cfg.must||[], missing = [], mustDeal = {};
+    musts.forEach(function(m){ if(m.deal) mustDeal[m.deal] = m; });
+    function tag(o, m){ o.must = true; o.mk = m.key; o.wanted = m.name; return o; }
     DEALS.forEach(function(d){
-      if(cats.indexOf(d.cat)<0 || used.indexOf(d.id)>=0 || !(d.ecb>0)) return;
-      var price = (cfg.prices && cfg.prices[d.id]>0) ? cfg.prices[d.id] : d.price;
-      if(!(price>0)) return;
-      var o = dealOffer(d, price, cfg); if(o) out.push(o);
+      var m = mustDeal[d.id];
+      if(used.indexOf(d.id)>=0 || !(d.ecb>0)) return;
+      if(m && m.price>0){
+        if(d.type==='spend' && m.price < d.min){
+          var top = Math.round((d.min - m.price)*100)/100, gross = m.price + top;
+          out.push(tag({ id:d.id, label:d.name, items:[{name:m.name, qty:1, price:m.price, opts:null, url:m.url||null},
+            {name:'Any other '+d.name+' to reach $'+d.min, qty:1, price:top, opts:d.opts||null, topup:true}],
+            shelf:gross, after:gross, ecb:d.ecb, clip:[], card:!!d.card, flag:d.flag||null }, m));
+        } else {
+          var o = dealOffer(d, m.price, cfg);
+          if(o){ o.items[0].name = m.name; o.items[0].url = m.url||null; out.push(tag(o, m)); }
+        }
+      }
+      if(!m && cats.indexOf(d.cat)>=0){
+        var price = (cfg.prices && cfg.prices[d.id]>0) ? cfg.prices[d.id] : d.price;
+        if(!(price>0)) return;
+        var o2 = dealOffer(d, price, cfg); if(o2) out.push(o2);
+      }
     });
     GROUPS.forEach(function(g){
-      if(cats.indexOf(g.cat)<0 || used.indexOf(g.id)>=0) return;
-      var o = groupOffer(g, cfg); if(o) out.push(o);
+      var m = mustDeal[g.id];
+      if(used.indexOf(g.id)>=0 || (!m && cats.indexOf(g.cat)<0)) return;
+      var o = groupOffer(g, cfg); if(o) out.push(m ? tag(o, m) : o);
     });
+    musts.forEach(function(m){
+      if(used.indexOf('must:'+m.key)>=0) return;
+      if(!(m.price>0)){ if(!(m.deal && GROUPS.some(function(g){ return g.id===m.deal; }))) missing.push(m); return; }
+      out.push(tag({ id:'must:'+m.key, label:m.name, items:[{name:m.name, qty:1, price:m.price, opts:null, url:m.url||null}],
+        shelf:m.price, after:m.price, ecb:0, clip:[], card:false, flag:null, plain:true }, m));
+    });
+    out.missing = missing;
     return out;
   }
 
   function planRoll(cfg){
     var offers = buildOffers(cfg), taxf = 1 + Math.max(0,cfg.tax)/100, budget = Math.max(0,cfg.budget);
+    var mustKeys = [];
+    offers.forEach(function(o){ if(o.mk && mustKeys.indexOf(o.mk)<0) mustKeys.push(o.mk); });
+    var want = (cfg.must||[]).length > 0;
     var moves = [];
     offers.forEach(function(a,i){
       moves.push([a]);
       for(var j=i+1;j<offers.length;j++) moves.push([a,offers[j]]);
     });
-    var start = { E:Math.max(0,cfg.ecb0), cash:0, shelf:0, steps:[], ids:[] };
-    var beam = [start], best = start, bestScore = 0;
-    function score(s){ return s.shelf + s.E - s.cash; }
+    var start = { E:Math.max(0,cfg.ecb0), cash:0, shelf:0, steps:[], ids:[], mks:[] };
+    // Default: most value (shelf + ExtraBucks - cash). With wanted items: least cash out of pocket for a
+    // plan that includes them all. Leftover ExtraBucks count at 90%, and a small share of shelf value lets
+    // free or nearly free extras in. Extras that cost more than they bring back lose.
+    function score(s){ return cfg._probe ? -s.cash : want ? (0.9*s.E - s.cash + 0.05*s.shelf) : (s.shelf + s.E - s.cash); }
+    function hasAll(s){ return s.mks.length === mustKeys.length; }
+    function rank(s){ return score(s) + 1000*s.mks.length; }
+    var beam = [start], best = hasAll(start) ? start : null, bestScore = best ? score(start) : -Infinity;
     for(var k=0;k<cfg.maxSteps;k++){
       var next = {};
       beam.forEach(function(s){
         moves.forEach(function(m){
           var ids = m.map(function(x){return x.id;});
           for(var q=0;q<ids.length;q++) if(s.ids.indexOf(ids[q])>=0) return;
+          var mks = s.mks.slice();
+          for(q=0;q<m.length;q++) if(m[q].mk){ if(mks.indexOf(m[q].mk)>=0) return; mks.push(m[q].mk); } // one way per wanted item
           var after = 0, shelf = 0, ecb = 0;
           m.forEach(function(x){ after+=x.after; shelf+=x.shelf; ecb+=x.ecb; });
           var due = after*taxf, apply = Math.min(s.E, due), cash = due-apply;
           if(s.cash+cash > budget+1e-9) return;
           var E2 = s.E-apply+ecb;
           var step = { offers:m, due:due, apply:apply, cash:cash, earn:ecb, eBefore:s.E, eAfter:E2, shelf:shelf };
-          var ns = { E:E2, cash:s.cash+cash, shelf:s.shelf+shelf, steps:s.steps.concat([step]), ids:s.ids.concat(ids) };
+          var ns = { E:E2, cash:s.cash+cash, shelf:s.shelf+shelf, steps:s.steps.concat([step]), ids:s.ids.concat(ids), mks:mks };
           var key = ns.ids.slice().sort().join(',');
-          var sc = score(ns);
-          if(!next[key] || score(next[key])<sc) next[key] = ns;
+          var sc = rank(ns);
+          if(!next[key] || rank(next[key])<sc) next[key] = ns;
         });
       });
-      var arr = Object.keys(next).map(function(x){return next[x];}).sort(function(a,b){ return score(b)-score(a); }).slice(0,40);
+      var arr = Object.keys(next).map(function(x){return next[x];}).sort(function(a,b){ return rank(b)-rank(a); }).slice(0,40);
       if(!arr.length) break;
-      arr.forEach(function(s){ var sc=score(s); if(sc>bestScore+1e-9){ best=s; bestScore=sc; } });
+      arr.forEach(function(s){ var sc=score(s); if(hasAll(s) && sc>bestScore+1e-9){ best=s; bestScore=sc; } });
       beam = arr;
     }
-    return { steps:best.steps, cash:best.cash, shelf:best.shelf, eLeft:best.E, offersCount:offers.length };
+    var res;
+    if(best) res = { steps:best.steps, cash:best.cash, shelf:best.shelf, eLeft:best.E, offersCount:offers.length };
+    else {
+      // The wanted items don't fit: report roughly what cash would make them fit.
+      var need = cfg._probe ? null : planRoll(Object.assign({}, cfg, { budget:1e6, _probe:true }));
+      res = { steps:[], cash:0, shelf:0, eLeft:Math.max(0,cfg.ecb0), offersCount:offers.length, infeasible:true, need:need && !need.infeasible ? need.cash : null };
+    }
+    res.want = want; res.missing = offers.missing || [];
+    return res;
   }
   //ENGINE-END
 
@@ -903,6 +975,7 @@ details.elig li .plink { display: flex; }
   function cvsUrl(q){ return 'https://www.cvs.com/search?searchTerm='+encodeURIComponent(q); }
   function plink(q, txt){ return '<a class="plink" href="'+esc(cvsUrl(q))+'" target="_blank" rel="noopener">'+esc(txt||q)+' \u2197</a>'; }
   function itemLinks(it){
+    if(it.url && /^https?:\/\//i.test(it.url)) return '<a class="plink" href="'+esc(it.url)+'" target="_blank" rel="noopener">Your link \u2197</a>';
     var o = (it.opts && it.opts.length) ? it.opts : [it.name];
     if(o.length===1) return plink(o[0], 'Find on CVS.com');
     return '<details class="elig"><summary>'+o.length+' eligible items</summary><ul>'+o.map(function(q){ return '<li>'+plink(q)+'</li>'; }).join('')+'</ul></details>';
@@ -912,6 +985,7 @@ details.elig li .plink { display: flex; }
     cats:['Hair Care','Oral Care','Personal Care','Household'],
     prices:{},
     run:null,   // {i, spent, bal, used:[], steps:[], history:[], tasks:{}, msg:''}
+    want:[],    // things the shopper wants: {key, deal, name, price, url}
     plan:null
   };
 
@@ -919,18 +993,20 @@ details.elig li .plink { display: flex; }
     var base = {
       cats:S.cats.slice(), budget:num($('budget').value), ecb0:num($('ecb0').value), tax:num($('tax').value),
       maxSteps:parseInt($('maxsteps').value,10)||5, clip:$('clip').checked, conservative:$('safe').checked,
-      prices:S.prices, used:[]
+      prices:S.prices, used:[],
+      must:S.want.map(function(w){ return { key:w.key, deal:w.deal, name:w.name, price:num(w.price), url:w.url }; })
     };
     return base;
   }
 
-  function save(){ try{ localStorage.setItem('cc2', JSON.stringify({cats:S.cats, prices:S.prices, run:S.run, f:{budget:$('budget').value,ecb0:$('ecb0').value,tax:$('tax').value,maxsteps:$('maxsteps').value,clip:$('clip').checked,safe:$('safe').checked}})); }catch(e){} }
+  function save(){ try{ localStorage.setItem('cc2', JSON.stringify({cats:S.cats, prices:S.prices, run:S.run, want:S.want, f:{budget:$('budget').value,ecb0:$('ecb0').value,tax:$('tax').value,maxsteps:$('maxsteps').value,clip:$('clip').checked,safe:$('safe').checked}})); }catch(e){} }
   function load(){
     try{
       var j = JSON.parse(localStorage.getItem('cc2')||'null'); if(!j) return;
       if(Array.isArray(j.cats)) S.cats = j.cats.filter(function(c){return CATS.indexOf(c)>=0;});
       if(j.prices && typeof j.prices==='object') S.prices = j.prices;
       if(j.run && Array.isArray(j.run.steps)) S.run = j.run;
+      if(Array.isArray(j.want)) S.want = j.want.filter(function(w){ return w && w.key && w.name; });
       if(j.f){ $('budget').value=j.f.budget; $('ecb0').value=j.f.ecb0; $('tax').value=j.f.tax; $('maxsteps').value=j.f.maxsteps; $('clip').checked=!!j.f.clip; $('safe').checked=!!j.f.safe; }
     }catch(e){}
   }
@@ -946,7 +1022,7 @@ details.elig li .plink { display: flex; }
     var items = [], clip = [], card = false;
     st.offers.forEach(function(o){ items = items.concat(o.items); clip = clip.concat(o.clip); if(o.card) card = true; });
     var h = '<div class="step"><div class="step-h"><b>Transaction '+(idx+1)+'</b><span class="muted">Earns '+money(r2(st.earn))+' ExtraBucks</span></div><div class="step-b">';
-    h += items.map(function(it){ return '<div class="item"><div class="it"><span>'+it.qty+' × '+esc(it.name)+'</span><span>'+money(r2(it.price))+' ea.</span></div>'+itemLinks(it)+'</div>'; }).join('');
+    h += items.map(function(it){ return '<div class="item"><div class="it"><span>'+(it.topup ? esc(it.name) : it.qty+' × '+esc(it.name))+'</span><span>'+(it.topup ? 'at least '+money(r2(it.price)) : money(r2(it.price))+' ea.')+'</span></div>'+itemLinks(it)+'</div>'; }).join('');
     if(clip.length) h += '<div class="muted"><b>Clip first:</b> '+clip.map(esc).join('; ')+'</div>';
     st.offers.forEach(function(o){ if(o.flag) h += '<div class="alert">'+esc(o.flag)+'</div>'; });
     h += '<div class="kv"><div><small>Use ExtraBucks</small><b>'+money(r2(st.apply))+'</b></div><div><small>You pay</small><b>'+money(r2(st.cash))+'</b></div><div><small>ExtraBucks after</small><b>'+money(r2(st.eAfter))+'</b></div></div>';
@@ -973,9 +1049,14 @@ details.elig li .plink { display: flex; }
     var priced = DEALS.filter(function(d){ return S.cats.indexOf(d.cat)>=0 && d.ecb>0 && ((S.prices[d.id]>0)||d.price>0); }).length;
     var total = DEALS.filter(function(d){ return S.cats.indexOf(d.cat)>=0 && d.ecb>0; }).length;
     var groups = GROUPS.filter(function(g){ return S.cats.indexOf(g.cat)>=0; }).length;
-    $('coverage').textContent = S.cats.length ? ('In these categories the ad shows '+(total+groups)+' ExtraBucks deals; '+(priced+groups)+' have a shelf price and can go into the plan. Add shelf prices on the All deals tab to include the rest.') : 'Pick at least one category.';
+    var nw = S.want.length;
+    $('catlabel').textContent = nw ? 'Extras from these categories, only if they pay for themselves (optional)' : 'Categories (pick any)';
+    if(nw) $('coverage').textContent = 'The roll is built around your '+(nw===1?'item':nw+' items')+' for the least cash. Deals from the categories you pick are added only when their ExtraBucks cover their cost (or help pay for your items).';
+    else $('coverage').textContent = S.cats.length ? ('In these categories the ad shows '+(total+groups)+' ExtraBucks deals; '+(priced+groups)+' have a shelf price and can go into the plan. Add shelf prices on the All deals tab to include the rest.') : 'Pick at least one category.';
     var h = '';
-    if(!S.cats.length){ h = '<div class="alert">Pick a category above to build a roll.</div>'; }
+    if(nw && p.missing.length){ h = '<div class="alert">Type the shelf price for '+p.missing.map(function(m){ return '“'+esc(m.name)+'”'; }).join(' and ')+' above so I can plan around it.</div>'; }
+    else if(nw && p.infeasible){ h = '<div class="alert bad">Your '+(nw===1?'item doesn’t':'items don’t')+' fit in '+money(cfg.budget)+(p.need ? '. The cheapest way to get '+(nw===1?'it':'them')+' costs about '+money(r2(p.need))+' in cash (with tax). Raise your cash limit to see that plan.' : '. Try a higher cash limit or more transactions.')+'</div>'; }
+    else if(!nw && !S.cats.length){ h = '<div class="alert">Pick a category above to build a roll, or search for something specific.</div>'; }
     else if(!p.steps.length){ h = '<div class="alert bad">No roll fits '+money(cfg.budget)+' with these categories. Raise the cash limit, add categories, or add shelf prices in the All deals tab.</div>'; }
     else {
       h += summary(p, cfg);
@@ -985,6 +1066,83 @@ details.elig li .plink { display: flex; }
     }
     $('planout').innerHTML = h;
   }
+
+  // ---------- things you want ----------
+  var WQ = null; // last search's queries
+  function wtoks(t){ return String(t).toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9+&]+/g,' ').split(' ').filter(function(x){ return x.length>1 && ['and','or','the','for','with','any','in','oz','ct','pk','of'].indexOf(x)<0; }).map(function(x){ return (x.length>4 && /[a-z]s$/.test(x)) ? x.slice(0,-1) : x; }); }
+  // A CVS.com product link -> words to search with (CVS's links carry the product name in the path).
+  function linkWords(u){
+    try{
+      var x = new URL(u), q = x.searchParams.get('searchTerm') || x.searchParams.get('q');
+      if(q) return q;
+      var segs = x.pathname.split('/').filter(Boolean).map(function(p){ try{ return decodeURIComponent(p); }catch(e){ return p; } });
+      var seg = segs.filter(function(p){ return /[a-z]-[a-z]/i.test(p); }).sort(function(a,b){ return b.length-a.length; })[0] || segs.pop() || '';
+      return seg.replace(/-?(prodid|skuid|sku|pid)-?\d+.*$/i,'').replace(/\.html?$/i,'').replace(/[-_+]+/g,' ').trim();
+    }catch(e){ return ''; }
+  }
+  function titleish(t){ t = t.trim(); return t ? t.charAt(0).toUpperCase()+t.slice(1) : t; }
+  function findDeals(q){
+    var qt = wtoks(q); if(!qt.length) return [];
+    var cands = DEALS.filter(function(d){ return d.ecb>0; }).map(function(d){ return { id:d.id, name:d.name, text:dealText(d), cat:d.cat, nameT:wtoks(d.name), moreT:wtoks((d.opts||[]).join(' ')+' '+d.cat) }; })
+      .concat(GROUPS.map(function(g){ return { id:g.id, name:g.label, text:'Group deal: '+g.items.map(function(i){ return i.name; }).join('; '), cat:g.cat, nameT:wtoks(g.label+' '+g.items.map(function(i){ return i.name; }).join(' ')), moreT:wtoks(g.items.map(function(i){ return (i.opts||[]).join(' '); }).join(' ')+' '+g.cat) }; }));
+    cands.forEach(function(c){
+      var sc = 0;
+      qt.forEach(function(t, i){ if(c.nameT.indexOf(t)>=0) sc += (i===0 ? 3 : 2); else if(c.moreT.indexOf(t)>=0) sc += 1; });
+      c.score = sc;
+    });
+    return cands.filter(function(c){ return c.score>=2; }).sort(function(a,b){ return b.score-a.score; }).slice(0,5);
+  }
+  function wantSearch(){
+    var raw = $('wantq').value.trim(); if(!raw) return;
+    var links = raw.match(/https?:\/\/\S+/g) || [], rest = raw.replace(/https?:\/\/\S+/g,' ').replace(/\s+/g,' ').trim();
+    var qs = links.map(function(u){ return { q:linkWords(u), url:u }; }).filter(function(x){ return x.q; });
+    if(rest) qs.push({ q:rest, url:null });
+    if(!qs.length){ $('matches').innerHTML = '<div><span class="what muted">I couldn’t read a product name from that link. Try typing the product name instead.</span></div>'; return; }
+    var h = '';
+    qs.forEach(function(x, qi){
+      var name = titleish(x.q), m = findDeals(x.q);
+      h += '<div><span class="what"><b>'+esc(name)+'</b><br><span class="muted">'+(m.length ? 'Matching ExtraBucks deals this week:' : 'No ExtraBucks deal matches this week.')+'</span></span>'+
+        '<button class="btn" type="button" data-wadd="" data-qi="'+qi+'">'+(m.length ? 'Add without a deal' : 'Add anyway')+'</button></div>';
+      m.forEach(function(c){
+        h += '<div><span class="what">'+esc(c.name)+'<br><span class="muted">'+esc(c.text)+' · '+esc(c.cat)+'</span></span><button class="btn primary" type="button" data-wadd="'+esc(c.id)+'" data-qi="'+qi+'">Add with this deal</button></div>';
+      });
+    });
+    WQ = qs;
+    $('matches').innerHTML = h;
+  }
+  function wantDeal(w){ return w.deal ? (DEALS.filter(function(d){ return d.id===w.deal; })[0] || GROUPS.filter(function(g){ return g.id===w.deal; })[0] || null) : null; }
+  function renderWant(){
+    $('wantlist').innerHTML = S.want.map(function(w){
+      var d = wantDeal(w), note;
+      if(d) note = d.items ? 'On the group deal “'+d.label+'”' : 'On the deal: '+dealText(d)+(d.type==='spend' ? '. If your item is under $'+d.min+', the plan adds other eligible items to reach it.' : '');
+      else if(w.deal) note = 'No deal for this at this store this week. It is bought with ExtraBucks from the roll.';
+      else note = 'No ExtraBucks deal. It is bought with ExtraBucks from the roll where possible.';
+      return '<div><span class="what"><b>'+esc(w.name)+'</b><br><span class="muted">'+esc(note)+'</span>'+(w.url && /^https?:\/\//i.test(w.url) ? ' <a class="plink" href="'+esc(w.url)+'" target="_blank" rel="noopener">link ↗</a>' : '')+'</span>'+
+        (d && d.items ? '' : '<label class="f" for="wp-'+esc(w.key)+'">$<input id="wp-'+esc(w.key)+'" data-wprice="'+esc(w.key)+'" inputmode="decimal" placeholder="shelf price" value="'+esc(w.price||'')+'"'+(num(w.price)>0?'':' aria-invalid="true"')+'></label>')+
+        '<button class="btn x" type="button" data-wdel="'+esc(w.key)+'" aria-label="Remove '+esc(w.name)+'">✕</button></div>';
+    }).join('');
+  }
+  $('wantgo').addEventListener('click', wantSearch);
+  $('wantq').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); wantSearch(); } });
+  $('matches').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-wadd]'); if(!b || !WQ) return;
+    var x = WQ[+b.getAttribute('data-qi')], id = b.getAttribute('data-wadd') || null, d = id ? DEALS.filter(function(z){ return z.id===id; })[0] : null;
+    S.want.push({ key:Math.random().toString(36).slice(2,8), deal:id, name:titleish(x.q), price:(d && d.type==='buy' && d.price>0) ? d.price : '', url:x.url });
+    $('matches').innerHTML = ''; $('wantq').value = ''; WQ = null;
+    renderWant(); renderPlan(); save();
+    var inp = document.querySelector('#wantlist [aria-invalid="true"]'); if(inp) inp.focus();
+  });
+  $('wantlist').addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-wdel]'); if(!b) return;
+    var k = b.getAttribute('data-wdel'); S.want = S.want.filter(function(w){ return w.key!==k; });
+    renderWant(); renderPlan(); save();
+  });
+  $('wantlist').addEventListener('input', function(e){
+    var k = e.target.getAttribute && e.target.getAttribute('data-wprice'); if(!k) return;
+    S.want.forEach(function(w){ if(w.key===k) w.price = e.target.value; });
+    if(num(e.target.value)>0) e.target.removeAttribute('aria-invalid'); else e.target.setAttribute('aria-invalid','true');
+    renderPlan(); save();
+  });
 
   // ---------- coach ----------
   function newRun(){
@@ -997,7 +1155,7 @@ details.elig li .plink { display: flex; }
     var t = [];
     t.push({id:'t1', text:'Open the CVS app and have your ExtraCare card ready (scan it or enter your phone number at the register).'});
     if(clip.length) t.push({id:'t2', text:'In the app, clip: '+clip.join('; ')+'.'});
-    items.forEach(function(it,k){ t.push({id:'t3'+k, item:it, text:'Pick up '+it.qty+' × '+it.name+'. The tag should read about '+money(r2(it.price))+' each.'}); });
+    items.forEach(function(it,k){ t.push({id:'t3'+k, item:it, text: it.topup ? 'Also pick up at least '+money(r2(it.price))+' more of the same deal (the ad says: '+it.name.replace(/^Any other /,'any ').replace(/ to reach .*/,'')+') so the total reaches the spend amount.' : 'Pick up '+it.qty+' × '+it.name+'. The tag should read about '+money(r2(it.price))+' each.'}); });
     if(st.apply>0.005) t.push({id:'t4', text:'At the register, scan your card first, then apply '+money(r2(st.apply))+' of ExtraBucks.'});
     else t.push({id:'t4', text:'At the register, scan your card. You have no ExtraBucks to use yet.'});
     t.push({id:'t5', text:'Expect to pay about '+money(r2(st.cash))+'. If the screen shows more than '+money(r2(st.cash+1))+', stop and ask the cashier before you pay.'});
@@ -1044,7 +1202,9 @@ details.elig li .plink { display: flex; }
     var ids = []; st.offers.forEach(function(o){ ids.push(o.id); });
     r.history.push({shelf:st.shelf, ids:ids, paid:paid});
     r.spent += paid; r.bal = bal; r.used = r.used.concat(ids);
+    st.offers.forEach(function(o){ if(o.mk) (r.got = r.got || []).push(o.mk); });
     var cfg = cfgNow();
+    cfg.must = cfg.must.filter(function(m){ return (r.got||[]).indexOf(m.key)<0; });
     cfg.ecb0 = bal; cfg.budget = Math.max(0, r.budget - r.spent); cfg.used = r.used; cfg.maxSteps = Math.max(0, r.maxSteps - r.history.length);
     var p = cfg.maxSteps>0 ? planRoll(cfg) : {steps:[]};
     r.steps = p.steps; r.i = 0; r.tasks = {};
@@ -1164,7 +1324,7 @@ details.elig li .plink { display: flex; }
   function applyStore(j){
     if(!j || !Array.isArray(j.deals)) return;
     DEALS = j.deals; GROUPS = j.groups || []; AD = j.ad;
-    renderAsof(); renderPills(); renderPlan();
+    renderAsof(); renderPills(); renderWant(); renderPlan();
     if(!$('v-deals').hidden) renderDeals();
     $('storename').textContent = AD.store;
   }
@@ -1274,6 +1434,7 @@ details.elig li .plink { display: flex; }
   load();
   renderAsof();
   renderPills();
+  renderWant();
   renderPlan();
   renderKey();
   $('storename').textContent = AD.store;

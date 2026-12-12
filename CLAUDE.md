@@ -39,6 +39,16 @@ tick-boxes, asks what they actually paid and their real ExtraBucks balance, and 
 - Tax is applied to the post-coupon total at the entered rate. ExtraBucks pay tax too.
 - "Play it safe" counts coupons against spend-threshold deals (CVS "98% rule").
 - Deals with no shelf price in the ad are skipped until the user types a price (state in `S.prices`).
+- Wanted items ("Something specific?", `S.want`, passed as `cfg.must`): the user searches deals or
+  pastes CVS.com links (the product name is read from the link's path, since CVS pages can't be
+  fetched). Each wanted item gets two ways to buy it, sharing `mk`: on its deal (whatever the
+  categories; spend deals buy one item and top up with "any other eligible" items to reach the
+  threshold), or as a plain purchase with no ExtraBucks. The plan uses exactly one way per item. With
+  wanted items, the score switches to least cash: 0.9*ExtraBucks left - cash + 0.05*shelf. So extras
+  from the chosen categories only get in when they pay for themselves. Plans that don't include every
+  wanted item are rejected. If none fit, `infeasible` and `need` (cheapest cash) are returned.
+  `missing` lists items still needing a price. The coach drops items already bought (`run.got`) when
+  it re-plans.
 
 ## Product links
 - Every `DEALS` entry and every `GROUPS` item has `opts`: a list of eligible products, each used as a

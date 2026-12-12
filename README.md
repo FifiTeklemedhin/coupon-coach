@@ -8,6 +8,11 @@ through each transaction step by step.
 
 **Live app:** https://fifiteklemedhin.github.io/coupon-coach/ (GitHub Pages, deployed from `main`).
 
+Want something specific (say, a Conair curling wand)? Search for it or paste its CVS.com link under
+"Something specific?" and type its shelf price. The roll is built around it for the least cash:
+it uses the item's ExtraBucks deal when that's cheaper (topping up a "spend $X" deal if needed), and it adds
+deals from your chosen categories only when they pay for themselves.
+
 Each planned item links to CVS.com. Deals that cover a range of products show an expandable list of
 eligible items, each with its own link.
 
