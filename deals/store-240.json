@@ -1,24 +1,17 @@
 {
  "storeId": "240",
  "ad": {
-  "start": "2026-12-13",
-  "end": "2026-12-19",
-  "label": "Dec 13–19, 2026",
+  "start": "2026-12-20",
+  "end": "2026-12-26",
+  "label": "Dec 20–26, 2026",
   "store": "6 JFK Street, Cambridge MA"
  },
- "updatedAt": "2026-12-14T04:52:58.739Z",
+ "updatedAt": "2026-12-20T18:11:30.461Z",
  "review": [
   "Puffs: counts toward \"Spend $30 on Scott or Kleenex, get $10 back\" but the ad shows no price, so it was left out of that group",
+  "Blue Buffalo dry dog food 4.5-5 lbs., dog treats, wet cat food 12 ct., dry cat or kitten food 3 lbs: counts toward \"Spend $30 on Scott or Kleenex, get $10 back\" but the ad shows no price, so it was left out of that group",
   "Designer fragrances (excludes gift sets): The ad says \"$10 ExtraBucks\" without saying how many to buy. The plan assumes 1, so check the shelf tag.",
-  "Welly first aid products: category: no keyword matched; used the ad feed's \"Health & Medicine\"",
-  "CVS Brand diabetes care: category: no keyword matched; used the ad feed's \"Personal Care\"",
-  "CVS Brand feminine care (excludes pregnancy test kits): category: no keyword matched; used the ad feed's \"Personal Care\"",
-  "Neuriva brain health original 30-50 ct., brain + eye 30 ct. or brain + energy 75 ct: category: no keyword matched; used the ad feed's \"Health & Medicine\"",
-  "Burt's Bees lip care: category: no keyword matched; used the ad feed's \"Beauty\"",
-  "Gillette/Venus disposable razors, Gillette/Satin Care shave foam, gel or oil (excludes gift sets): The ad says \"$3 ExtraBucks\" without saying how many to buy. The plan assumes 2, so check the shelf tag.",
-  "Dr. Squatch deodorant or hair care: category: matched Hair Care / Shave & Deodorant; picked Hair Care",
-  "Palmolive 20 oz or pump 28 oz: category: no keyword matched; used the ad feed's \"Household\"",
-  "Blue Buffalo dry dog food 4.5-5 lbs., dog treats, wet cat food 12 ct., dry cat or kitten food 3 lbs: category: could not tell"
+  "Gillette/Venus disposable razors, Gillette/Satin Care shave foam, gel or oil (excludes gift sets): The ad says \"$3 ExtraBucks\" without saying how many to buy. The plan assumes 2, so check the shelf tag."
  ],
  "deals": [
   {
@@ -30,10 +23,6 @@
    "n": 2,
    "ecb": 3,
    "card": 1,
-   "mfr": {
-    "v": 3,
-    "onQty": 2
-   },
    "opts": [
     "L'oreal Elvive shampoo",
     "L'oreal conditioner 12.6 oz"
@@ -127,6 +116,7 @@
    "type": "spend",
    "min": 20,
    "ecb": 5,
+   "card": 1,
    "mfr": {
     "v": 4
    },
@@ -160,6 +150,19 @@
     "OGX hair care",
     "Maui hair care",
     "Neutrogena hair care"
+   ]
+  },
+  {
+   "id": "hc1220_1",
+   "cat": "Hair Care",
+   "name": "Garnier Fructis hair care",
+   "price": null,
+   "type": "buy",
+   "n": 2,
+   "ecb": 3,
+   "card": 1,
+   "opts": [
+    "Garnier Fructis hair care"
    ]
   },
   {
@@ -199,6 +202,7 @@
    "type": "spend",
    "min": 25,
    "ecb": 5,
+   "card": 1,
    "bogo": 1,
    "opts": [
     "Dr. Squatch deodorant",
@@ -300,9 +304,7 @@
    "n": 2,
    "ecb": 7,
    "card": 1,
-   "mfr": {
-    "v": 3
-   },
+   "hint": "The ad mentions a digital manufacturer coupon but not its amount.",
    "opts": [
     "Crest 3D White Deep Stain Remover 2.1 oz",
     "Brilliance oz toothpaste",
@@ -355,6 +357,7 @@
    "type": "buy",
    "n": 1,
    "ecb": 10,
+   "card": 1,
    "mfr": {
     "v": 5
    },
@@ -371,6 +374,7 @@
    "type": "buy",
    "n": 2,
    "ecb": 5,
+   "card": 1,
    "mfr": {
     "v": 1
    },
@@ -483,9 +487,6 @@
    "n": 2,
    "ecb": 4,
    "card": 1,
-   "mfr": {
-    "v": 3
-   },
    "opts": [
     "Schick/Skintimate 4 ct.",
     "Schick 12 ct. disposable razors"
@@ -515,6 +516,7 @@
    "type": "buy",
    "n": 2,
    "ecb": 10,
+   "card": 1,
    "mfr": {
     "v": 5
    },
@@ -560,6 +562,7 @@
    "type": "spend",
    "min": 12,
    "ecb": 4,
+   "card": 1,
    "opts": [
     "The Crème Shop cosmetics"
    ]
@@ -568,7 +571,7 @@
    "id": "b4",
    "cat": "Beauty",
    "name": "L'Oreal cosmetics",
-   "price": 5,
+   "price": null,
    "type": "buy",
    "n": 2,
    "ecb": 5,
@@ -592,6 +595,7 @@
    "type": "spend",
    "min": 15,
    "ecb": 5,
+   "card": 1,
    "store": {
     "v": 4,
     "note": "$4 off ExtraCare coupon in the CVS app"
@@ -612,9 +616,6 @@
    "min": 10,
    "ecb": 3,
    "card": 1,
-   "mfr": {
-    "v": 4
-   },
    "opts": [
     "CoverGirl cosmetics"
    ]
@@ -659,6 +660,7 @@
    "type": "spend",
    "min": 12,
    "ecb": 5,
+   "card": 1,
    "opts": [
     "wet n wild cosmetics"
    ]
@@ -684,9 +686,7 @@
    "type": "spend",
    "min": 10,
    "ecb": 3,
-   "mfr": {
-    "v": 3
-   },
+   "card": 1,
    "opts": [
     "Neutrogena cosmetics"
    ]
@@ -717,22 +717,6 @@
    "card": 1,
    "opts": [
     "Designer fragrances 19.99 and up"
-   ]
-  },
-  {
-   "id": "b1213_9",
-   "cat": "Beauty",
-   "name": "Neutrogena makeup remover cleansing towelettes (excludes 7 and 21 ct.)",
-   "price": null,
-   "type": "buy",
-   "n": 2,
-   "ecb": 7,
-   "mfr": {
-    "v": 3,
-    "onQty": 2
-   },
-   "opts": [
-    "Neutrogena makeup remover cleansing towelettes"
    ]
   },
   {
@@ -886,8 +870,7 @@
    "ecb": 10,
    "card": 1,
    "mfr": {
-    "v": 15,
-    "onQty": 2
+    "v": 5
    },
    "opts": [
     "Olay Regenerist Max facial care collection",
@@ -902,6 +885,7 @@
    "type": "spend",
    "min": 40,
    "ecb": 10,
+   "card": 1,
    "hint": "The ad mentions a digital manufacturer coupon but not its amount.",
    "opts": [
     "Olay Regenerist Eyes",
@@ -1295,6 +1279,7 @@
    "type": "spend",
    "min": 15,
    "ecb": 5,
+   "card": 1,
    "opts": [
     "CVS batteries"
    ]
